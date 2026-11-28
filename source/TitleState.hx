@@ -43,6 +43,8 @@ class TitleState extends MusicBeatState
 
 	var fun:Int;
 
+	var transitioning:Bool = true;
+
 	override public function create():Void
 	{
 		FlxSprite.defaultAntialiasing = true;
@@ -154,7 +156,7 @@ class TitleState extends MusicBeatState
 		else
 			initialized = true;
 
-		// credGroup.add(credTextShit);
+		transitioning = false;
 	}
 
 	function getIntroTextShit():Array<Array<String>>
@@ -171,8 +173,6 @@ class TitleState extends MusicBeatState
 
 		return swagGoodArray;
 	}
-
-	var transitioning:Bool = false;
 
 	override function update(elapsed:Float)
 	{
