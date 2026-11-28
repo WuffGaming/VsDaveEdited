@@ -7,10 +7,10 @@ import insanity.Script;
 import insanity.Config;
 import insanity.Environment;
 import insanity.backend.Interp;
+import modding.DaveInterp;
 
 class HScript extends Script {
     public function new(string:String, name:String = 'hscript', ?environment:Environment) {
-		Config.interpClass = DaveInterp;
         super(string, name, environment);
     }
 
@@ -67,19 +67,6 @@ class HScript extends Script {
 		set('game', FlxG.state);
     }
 
-	public static function init() {
-		Config.typeProxy.set('lime.utils.Assets', HAssets);
-		Config.typeProxy.set('openfl.utils.Assets', HAssets);
-	}
-}
-
-class DaveInterp extends Interp {
-	public function new(?environment:Environment, ?parent:Dynamic) {
-		super(environment, parent);
-
-		argumentOverflow = false;
-		safeFunctions = true;
-	}
 }
 
 class CustomFlxColor {

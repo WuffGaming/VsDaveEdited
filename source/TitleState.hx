@@ -70,8 +70,8 @@ class TitleState extends MusicBeatState
 		Settings.load();
 
 		Highscore.load();
-
-		modding.scripting.HScript.init();
+		
+		modding.DaveInterp.init();
 
 		new FlxTimer().start(1, function(tmr:FlxTimer)
 		{
