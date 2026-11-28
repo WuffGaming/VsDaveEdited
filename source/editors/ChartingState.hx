@@ -1,5 +1,6 @@
 package editors;
 
+import flixel.FlxBasic;
 import flixel.ui.FlxButton;
 import flixel.group.FlxSpriteGroup;
 import haxe.Json;
@@ -45,6 +46,7 @@ class ChartingState extends MusicBeatState
 
 	var strumLine:FlxSprite;
 	var curSong:String = 'House';
+	var curDiff:String = 'hard';
 	var amountSteps:Int = 0;
 	var bullshitUI:FlxGroup;
 
@@ -62,9 +64,9 @@ class ChartingState extends MusicBeatState
 	var curRenderedNotes:FlxTypedGroup<Note>;
 	var curRenderedSustains:FlxTypedGroup<FlxSprite>;
 
-	var songCategory:FlxGroup;
-	var noteCategory:FlxGroup;
-	var sectionCategory:FlxGroup;
+	var songCategory:FlxTypedGroup<FlxSprite>;
+	var noteCategory:FlxTypedGroup<FlxSprite>;
+	var sectionCategory:FlxTypedGroup<FlxSprite>;
 
 	var gridBG:FlxSprite;
 
@@ -112,10 +114,14 @@ class ChartingState extends MusicBeatState
 		curRenderedNotes = new FlxTypedGroup<Note>();
 		curRenderedSustains = new FlxTypedGroup<FlxSprite>();
 
-		if (PlayState.SONG != null)
+		if (PlayState.SONG != null) {
 			_song = PlayState.SONG;
-		else // we want to automatically load house lol
+			curDiff = CoolUtil.difficultyString();
+		}
+		else {// we want to automatically load house lol
 			_song = Song.loadFromJson('house', 'hard');
+			curDiff = 'hard';
+		}
 		
 		leftIcon = new HealthIcon(_song.player2);
 		rightIcon = new HealthIcon(_song.player1);
@@ -176,21 +182,21 @@ class ChartingState extends MusicBeatState
 		// Todo: Make the buttons look less shitty LMOA
 		var noteButton = new FlxButton(catBG.x + 10, catBG.y - 25, 'Note', ()->{
 			hideAllCategories();
-			for (sprite in noteCategory) {
-				sprite.visible = true;
-			}
+			noteCategory.forEach(function(thing:FlxBasic) {
+				thing.visible = true;
+			});
 		});
 		var sectionButton = new FlxButton(noteButton.x + 120, noteButton.y, 'Section', ()->{
 			hideAllCategories();
-			for (sprite in sectionCategory) {
-				sprite.visible = true;
-			}
+			sectionCategory.forEach(function(thing:FlxBasic) {
+				thing.visible = true;
+			});
 		});
 		var songButton = new FlxButton(sectionButton.x + 120, sectionButton.y, 'Song', ()->{
 			hideAllCategories();
-			for (sprite in songCategory) {
-				sprite.visible = true;
-			}
+			songCategory.forEach(function(thing:FlxBasic) {
+				thing.visible = true;
+			});
 		});
 
 		addNoteCategory();
@@ -200,31 +206,35 @@ class ChartingState extends MusicBeatState
 		for (i in [noteButton, sectionButton, songButton]) {
 			add(i);
 		}
-		// i REALLY want to start on this category! Please please please!
-		hideAllCategories();
-		for (sprite in songCategory) {
-			sprite.visible = true;
-		}
+		songCategory.forEach(function(thing:FlxBasic) {
+			thing.visible = false;
+		});
 	}
 
 	function hideAllCategories() {
-		for (sprite in [noteCategory, sectionCategory, songCategory]) {
-			sprite.visible = false;
-		}
+		noteCategory.forEach(function(thing:FlxBasic) {
+			thing.visible = false;
+		});
+		sectionCategory.forEach(function(thing:FlxBasic) {
+			thing.visible = false;
+		});
+		songCategory.forEach(function(thing:FlxBasic) {
+			thing.visible = false;
+		});
 	}
 
 	function addNoteCategory() {
-		noteCategory = new FlxGroup();
+		noteCategory = new FlxTypedGroup<FlxSprite>();
 		add(noteCategory);
 	}
 
 	function addSectionCategory() {
-		sectionCategory = new FlxGroup();
+		sectionCategory = new FlxTypedGroup<FlxSprite>();
 		add(sectionCategory);
 	}
 
 	function addSongCategory() {
-		songCategory = new FlxGroup();
+		songCategory = new FlxTypedGroup<FlxSprite>();
 		add(songCategory);
 
 		var songTitle = new FlxInputText(catBG.x + 10, catBG.y + 10, 70, _song.song, 8);
@@ -884,7 +894,7 @@ class ChartingState extends MusicBeatState
 
 	function loadJson(song:String):Void
 	{
-		PlayState.SONG = Song.loadFromJson(song.toLowerCase(), song.toLowerCase());
+		PlayState.SONG = Song.loadFromJson(song.toLowerCase(), curDiff);
 		FlxG.resetState();
 	}
 
