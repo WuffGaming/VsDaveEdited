@@ -175,6 +175,9 @@ class DialogueBox extends FlxSpriteGroup
 
 			if (dialogueList[1] == null && dialogueList[0] != null)
 			{
+				if (FlxG.state is PlayState) {
+					PlayState.instance.scriptPack.callScripts('onDialogueEnd');
+				}
 				if (!isEnding)
 				{
 					isEnding = true;
@@ -232,6 +235,9 @@ class DialogueBox extends FlxSpriteGroup
 			curPortrait.visible = false;
 			swagDialogue.sounds = [FlxG.sound.load(Paths.sound('pixelText'), 0.6)];
 		}
+		if (FlxG.state is PlayState) {
+			PlayState.instance.scriptPack.callScripts('startDialogue');
+		}
 	}
 
 	function changePortrait(character:String, side:String)
@@ -271,11 +277,16 @@ class DialogueBox extends FlxSpriteGroup
 				curPortrait.setPosition(70, 220);
 				curPortrait.alpha = 0;
 				FlxTween.tween(curPortrait, {x: curPortrait.x + 150, alpha: 1}, 0.15);
-
+		}
+		if (FlxG.state is PlayState) {
+			PlayState.instance.scriptPack.callScripts('onPortraitChange', [curPortrait]);
 		}
 	}
 
 	function causeEvent(event) {
+		if (FlxG.state is PlayState) {
+			PlayState.instance.scriptPack.callScripts('onDialogueEvent', [event]);
+		}
 		switch (event)
 		{
 			case 'to_black':

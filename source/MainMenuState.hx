@@ -26,7 +26,7 @@ class MainMenuState extends MusicBeatState
 
 	var menuItems:FlxTypedGroup<FlxSprite>;
 
-	var optionShit:Array<String> = ['story mode', 'freeplay', 'extras', 'options'];
+	var optionShit:Array<String> = CoolUtil.coolTextFile(Paths.txt('menu/mainMenu'));
 
 	var newGaming:FlxText;
 	var newGaming2:FlxText;
@@ -117,6 +117,7 @@ class MainMenuState extends MusicBeatState
 					}});
 			else
 				menuItem.y = 60 + (i * 160);
+			globalPack.callScripts('onMenuItem', [menuItem]);
 		}
 
 		firstStart = false;
@@ -170,55 +171,59 @@ class MainMenuState extends MusicBeatState
 
 			if (controls.ACCEPT)
 			{
-				selectedSomethin = true;
-				FlxG.sound.play(Paths.sound('confirmMenu'));
+				var flicker:Bool = true;
+				globalPack.callScripts('onSelectItem', [optionShit[curSelected], flicker]);
+				if (flicker) {
+					selectedSomethin = true;
+					FlxG.sound.play(Paths.sound('confirmMenu'));
 
-				FlxFlicker.flicker(magenta, 1.1, 0.15, false);
+					FlxFlicker.flicker(magenta, 1.1, 0.15, false);
 
-				menuItems.forEach(function(spr:FlxSprite)
-				{
-					if (curSelected != spr.ID)
+					menuItems.forEach(function(spr:FlxSprite)
 					{
-						FlxTween.tween(spr, {alpha: 0}, 1.3, {
-							ease: FlxEase.quadOut,
-							onComplete: function(twn:FlxTween)
-							{
-								spr.kill();
-							}
-						});
-					}
-					else
-					{
-						FlxFlicker.flicker(spr, 1, 0.06, false, false, function(flick:FlxFlicker)
+						if (curSelected != spr.ID)
 						{
-							var daChoice:String = optionShit[curSelected];
-							switch (daChoice)
+							FlxTween.tween(spr, {alpha: 0}, 1.3, {
+								ease: FlxEase.quadOut,
+								onComplete: function(twn:FlxTween)
+								{
+									spr.kill();
+								}
+							});
+						}
+						else
+						{
+							FlxFlicker.flicker(spr, 1, 0.06, false, false, function(flick:FlxFlicker)
 							{
-								case 'story mode':
-									FlxG.switchState(()->new StoryMenuState());
-								case 'freeplay':
-									FlxG.switchState(()->new FreeplayState());
-								case 'options':
-									FlxG.switchState(()->new options.OptionsMenu());
-								case 'extras':
-									FlxG.switchState(()->new ExtrasMenuState());
-								case 'ost':
-									FlxG.switchState(()->new MusicPlayerState());
-								case 'credits':
-									FlxG.switchState(()->new CreditsMenuState());
-							}
-						});
-					}
-				});
+								var daChoice:String = optionShit[curSelected];
+								switch (daChoice)
+								{
+									case 'story mode':
+										FlxG.switchState(()->new StoryMenuState());
+										trace("Story Menu Selected");
+									case 'freeplay':
+										FlxG.switchState(()->new FreeplayState());
+										trace("Freeplay Menu Selected");
+									case 'options':
+										FlxG.switchState(()->new options.OptionsMenu());
+									case 'ost':
+										FlxG.switchState(()->new MusicPlayerState());
+									case 'credits':
+										FlxG.switchState(()->new CreditsMenuState());
+								}
+							});
+						}
+					});
+				}			
 			}
 		}
-
-		super.update(elapsed);
 
 		menuItems.forEach(function(spr:FlxSprite)
 		{
 			spr.screenCenter(X);
 		});
+
+		super.update(elapsed);
 	}
 
 	override function beatHit()
