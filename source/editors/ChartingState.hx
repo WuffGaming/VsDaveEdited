@@ -1,13 +1,15 @@
 package editors;
 
+import flixel.ui.FlxButton;
+import flixel.group.FlxSpriteGroup;
 import haxe.Json;
 
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.addons.display.FlxGridOverlay;
 
-import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.group.FlxGroup;
+import flixel.group.FlxGroup.FlxTypedGroup;
 
 import flixel.math.FlxMath;
 import flixel.sound.FlxSound;
@@ -60,6 +62,10 @@ class ChartingState extends MusicBeatState
 	var curRenderedNotes:FlxTypedGroup<Note>;
 	var curRenderedSustains:FlxTypedGroup<FlxSprite>;
 
+	var songCategory:FlxGroup;
+	var noteCategory:FlxGroup;
+	var sectionCategory:FlxGroup;
+
 	var gridBG:FlxSprite;
 
 	var _song:SwagSong;
@@ -77,6 +83,8 @@ class ChartingState extends MusicBeatState
 	var camIcon:HealthIcon;
 
 	var oneSectionSong:Bool = false;
+
+	var catBG:FlxSprite;
 	
 	override function create()
 	{
@@ -139,11 +147,6 @@ class ChartingState extends MusicBeatState
 		Conductor.changeBPM(_song.bpm);
 		Conductor.mapBPMChanges(_song);
 
-		bpmTxt = new FlxText(1000, 50, 0, "", 16);
-		bpmTxt.font = Paths.font('comic.ttf');
-		bpmTxt.scrollFactor.set();
-		add(bpmTxt);
-
 		strumLine = new FlxSprite(gridBG.x - gridBG.width / 2, 50).makeGraphic(Std.int(FlxG.width / 2), 4);
 		add(strumLine);
 
@@ -155,7 +158,125 @@ class ChartingState extends MusicBeatState
 		add(curRenderedNotes);
 		add(curRenderedSustains);
 
+		addCategories();
+
 		super.create();
+	}
+
+	function addCategories() {
+		catBG = new FlxSprite(815, 50).makeGraphic(350, 350, 0xFF2C2C31);
+		catBG.scrollFactor.set();
+		add(catBG);
+
+		bpmTxt = new FlxText(catBG.x, catBG.y + 500, 0, "", 20);
+		bpmTxt.font = Paths.font('comic.ttf');
+		bpmTxt.scrollFactor.set();
+		add(bpmTxt);
+
+		// Todo: Make the buttons look less shitty LMOA
+		var noteButton = new FlxButton(catBG.x + 10, catBG.y - 25, 'Note', ()->{
+			hideAllCategories();
+			for (sprite in noteCategory) {
+				sprite.visible = true;
+			}
+		});
+		var sectionButton = new FlxButton(noteButton.x + 120, noteButton.y, 'Section', ()->{
+			hideAllCategories();
+			for (sprite in sectionCategory) {
+				sprite.visible = true;
+			}
+		});
+		var songButton = new FlxButton(sectionButton.x + 120, sectionButton.y, 'Song', ()->{
+			hideAllCategories();
+			for (sprite in songCategory) {
+				sprite.visible = true;
+			}
+		});
+
+		addNoteCategory();
+		addSectionCategory();
+		addSongCategory();
+
+		for (i in [noteButton, sectionButton, songButton]) {
+			add(i);
+		}
+		// i REALLY want to start on this category! Please please please!
+		hideAllCategories();
+		for (sprite in songCategory) {
+			sprite.visible = true;
+		}
+	}
+
+	function hideAllCategories() {
+		for (sprite in [noteCategory, sectionCategory, songCategory]) {
+			sprite.visible = false;
+		}
+	}
+
+	function addNoteCategory() {
+		noteCategory = new FlxGroup();
+		add(noteCategory);
+	}
+
+	function addSectionCategory() {
+		sectionCategory = new FlxGroup();
+		add(sectionCategory);
+	}
+
+	function addSongCategory() {
+		songCategory = new FlxGroup();
+		add(songCategory);
+
+		var songTitle = new FlxInputText(catBG.x + 10, catBG.y + 10, 70, _song.song, 8);
+		songTitle.onTextChange.add((text:String, change:String)-> {
+			_song.song = text;
+		});
+
+		var saveButton:FlxButton = new FlxButton(catBG.x + 110, catBG.y + 8, "Save", function()
+		{
+			saveLevel();
+		});
+
+		var reloadSong:FlxButton = new FlxButton(saveButton.x + saveButton.width + 10, saveButton.y, "Reload Audio", function()
+		{
+			loadSong(_song.song);
+		});
+
+		var reloadSongJson:FlxButton = new FlxButton(reloadSong.x, saveButton.y + 30, "Reload JSON", function()
+		{
+			loadJson(_song.song.toLowerCase());
+		});
+
+		var loadAutosaveBtn:FlxButton = new FlxButton(reloadSongJson.x, reloadSongJson.y + 30, 'Load Autosave', loadAutosave);
+
+		// Player Input Stuff Lol
+		var player1Label = new FlxText(catBG.x + 10, catBG.y + 80, 64, 'Player 1');
+		var player2Label = new FlxText(catBG.x + 140, catBG.y + 80, 64, 'Player 2');
+		var gfVersionLabel = new FlxText(catBG.x + 10, catBG.y + 180, 64, 'Girlfriend');
+		var stageLabel = new FlxText(catBG.x + 140, catBG.y + 180, 64, 'Stage');
+
+		var player1InputSection = new FlxInputText(player1Label.x,player1Label.y + 50, 100, _song.player1, 8);
+		player1InputSection.onTextChange.add((text:String, change:String)-> {
+			_song.player1 = text;
+		});
+		var player2InputSection = new FlxInputText(player2Label.x, player2Label.y + 50, 100, _song.player2, 8);
+		player2InputSection.onTextChange.add((text:String, change:String)-> {
+			_song.player2 = text;
+		});
+		var gfInputSection = new FlxInputText(gfVersionLabel.x, gfVersionLabel.y + 50, 100, _song.gf, 8);
+		gfInputSection.onTextChange.add((text:String, change:String)-> {
+			_song.gf = text;
+		});
+		var stageInputSection = new FlxInputText(stageLabel.x, stageLabel.y + 50, 100, _song.stage, 8);
+		stageInputSection.onTextChange.add((text:String, change:String)-> {
+			_song.stage = text;
+		});
+
+		for (i in [songTitle, saveButton, reloadSong, reloadSongJson, loadAutosaveBtn, player1InputSection, player2InputSection, gfInputSection, stageInputSection, player1Label, player2Label, gfVersionLabel, stageLabel]) {
+			songCategory.add(i);
+			add(i);
+			i.scrollFactor.set();
+		}
 	}
 
 	function loadSong(daSong:String):Void
@@ -601,6 +722,8 @@ class ChartingState extends MusicBeatState
 			note.mustPress = mustHit;
 			if (i[1] > 3) {
 				note.mustPress = !note.mustPress;
+			}
+			if (note.mustPress) {
 				note.x += GRID_SIZE * 4;
 			}
 
