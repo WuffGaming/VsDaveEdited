@@ -1,11 +1,15 @@
 package;
 
-import flixel.FlxSprite;
-import flixel.math.FlxPoint;
-import flixel.graphics.frames.FlxAtlasFrames;
+import animate.FlxAnimate;
+import animate.FlxAnimateFrames;
 
-class Character extends FlxSprite
+import flixel.graphics.frames.FlxAtlasFrames;
+import flixel.graphics.frames.FlxFramesCollection;
+
+class Character extends FlxAnimate
 {
+	public var canAutoDance:Bool = true;
+
 	public var animOffsets:Map<String, Array<Dynamic>>;
 
 	public var isPlayer:Bool = false;
@@ -62,6 +66,8 @@ class Character extends FlxSprite
 		var data:CharacterData = cast Paths.loadJSON('characters/$curCharacter');
 		if (data == null) curCharacter = 'bf'; data = cast Paths.loadJSON('characters/$curCharacter');
 
+		applyStageMatrix = data.applyStageMatrix == null ? false : data.applyStageMatrix;
+
 		danceSequence = data.danceSequence == null ? ['idle'] : data.danceSequence;
 
 		dancingBeat = data.dancingBeat == null ? 2 : data.dancingBeat;
@@ -84,11 +90,19 @@ class Character extends FlxSprite
 
 		icon = data.icon;
 
-		// im moving this down here Lol!
-		var tex:FlxAtlasFrames;
-		tex = Paths.getSparrowAtlas(data.path);
-		frames = tex;
-		if (frames != null)
+		try {
+			if (Paths.getAnimateAtlas(data.path) != null)
+				frames = Paths.getAnimateAtlas(data.path);
+			else if (Paths.getSparrowAtlas(data.path) != null)
+				frames = Paths.getSparrowAtlas(data.path);
+			else
+				throw 'Sheet could not be found!';
+		}
+		catch (e) {
+			trace(e.details());
+			return;
+		}
+		if (frames != null) {
 			for (anim in data.animations)
 			{
 				var offset = anim.offset == null ? [0,0] : anim.offset;
@@ -98,17 +112,36 @@ class Character extends FlxSprite
 				var looped = anim.looped == null ? false : anim.looped;
 				var flipx = anim.flipX == null ? false : anim.flipX;
 				var flipy = anim.flipY == null ? false : anim.flipY;
+				var useLabel = anim.label == null ? false : anim.label;
 
-				if (anim.indices != null)
-				{
-					animation.addByIndices(anim.name, anim.prefix, anim.indices, "", frameRate, looped, flipx, flipy);
+				if (!isAnimate) {
+					if (anim.indices != null)
+						animation.addByIndices(anim.name, anim.prefix, anim.indices, "", frameRate, looped, flipx, flipy);
+					else
+						animation.addByPrefix(anim.name, anim.prefix, frameRate, looped, flipx, flipy);
 				}
-				else
-				{
-					animation.addByPrefix(anim.name, anim.prefix, frameRate, looped, flipx, flipy);
+				else {
+					if (useLabel) {
+						if (anim.indices != null)
+							this.anim.addByFrameLabelIndices(anim.name, anim.prefix, anim.indices, frameRate, looped, flipx, flipy);
+						else
+							this.anim.addByFrameLabel(anim.name, anim.prefix, frameRate, looped, flipx, flipy);
+					}
+					else {
+						if (anim.indices != null)
+							this.anim.addBySymbolIndices(anim.name, anim.prefix, anim.indices, frameRate, looped, flipx, flipy);
+						else
+							this.anim.addBySymbol(anim.name, anim.prefix, frameRate, looped, flipx, flipy);
+					}
 				}
 				addOffset(anim.name, anim.offset[0], anim.offset[1]);
 			}
+		}
+		else {
+			curCharacter = 'bf';
+			parseDataFile();
+			return;
+		}
 
 		if (data.scaleSize)
 			scale.set(charScale, charScale); // scale can be a float
@@ -138,7 +171,7 @@ class Character extends FlxSprite
 			super.update(elapsed);
 			return;
 		}
-		if (!nativelyPlayable && !isPlayer)
+		if (!nativelyPlayable && !isPlayer || canAutoDance)
 		{
 			if (animation.curAnim.name.startsWith('sing'))
 			{
@@ -159,7 +192,6 @@ class Character extends FlxSprite
 	 */
 	public function dance()
 	{
-		// apparantly this is fucking necessary
 		try {
 			if (canDance)
 			{
@@ -244,6 +276,8 @@ typedef CharacterData =
 	var ?vsliceHold:Bool; // Does the character have Vslice-like holding of the note?
 
 	var ?antialiasing:Bool; // Alias the character?
+
+	var ?applyStageMatrix:Bool; // Apply Stage Matrix? Only applies for TextureAtlas characters.
 
 	var ?scaleSize:Bool; // Should you change the scale of the character or do setGraphicSize?
 

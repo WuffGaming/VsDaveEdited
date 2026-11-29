@@ -9,20 +9,21 @@ import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 
+import flixel.ui.FlxButton;
+import flixel.text.FlxInputText;
+
 class CharacterEditor extends MusicBeatState
 {
-	var bf:Boyfriend;
-	var dad:Character;
 	var char:Character;
+	var ghost:Character;
 	var textAnim:FlxText;
 	var dumbTexts:FlxTypedGroup<FlxText>;
 	var animList:Array<String> = [];
 	var curAnim:Int = 0;
-	var isDad:Bool = true;
-	var daAnim:String = 'spooky';
+	var daAnim:String = 'bf';
 	var camFollow:FlxObject;
 
-	public function new(daAnim:String = 'spooky')
+	public function new(daAnim:String = 'bf')
 	{
 		super();
 		this.daAnim = daAnim;
@@ -38,27 +39,12 @@ class CharacterEditor extends MusicBeatState
 		gridBG.scrollFactor.set(0.5, 0.5);
 		add(gridBG);
 
-		if (daAnim == 'bf')
-			isDad = false;
+		char = new Character(0, 0, daAnim);
+		char.canAutoDance = false;
+		char.screenCenter();
+		add(char);
 
-		if (isDad)
-		{
-			dad = new Character(0, 0, daAnim);
-			dad.screenCenter();
-			add(dad);
-
-			char = dad;
-			dad.flipX = false;
-		}
-		else
-		{
-			bf = new Boyfriend(0, 0);
-			bf.screenCenter();
-			add(bf);
-
-			char = bf;
-			bf.flipX = false;
-		}
+		createGhost(char);
 
 		dumbTexts = new FlxTypedGroup<FlxText>();
 		add(dumbTexts);
@@ -67,6 +53,18 @@ class CharacterEditor extends MusicBeatState
 		textAnim.size = 26;
 		textAnim.scrollFactor.set();
 		add(textAnim);
+
+		var changeCharacterText = new FlxInputText(900, 50, 100, daAnim, 8);
+		changeCharacterText.onTextChange.add((text:String, change:String)-> {
+			daAnim = text;
+		});
+		var changeCharButton = new FlxButton(changeCharacterText.x, changeCharacterText.y - 50, 'Change Character', ()->{
+			FlxG.switchState(()->new CharacterEditor(daAnim));
+		});
+		for (i in [changeCharacterText, changeCharButton]) {
+			i.scrollFactor.set();
+			add(i);
+		}
 
 		genBoyOffsets();
 
@@ -77,6 +75,16 @@ class CharacterEditor extends MusicBeatState
 		FlxG.camera.follow(camFollow);
 
 		super.create();
+	}
+
+	function createGhost(char:Character) {
+		if (ghost != null) remove(ghost);
+		ghost = new Character(char.x, char.y, char.curCharacter);
+		ghost.canAutoDance = false;
+		ghost.useRenderTexture = true;
+		ghost.alpha = 0.5;
+		ghost.playAnim(ghost.danceSequence[0], true);
+		insert(members.indexOf(char), ghost);
 	}
 
 	function genBoyOffsets(pushList:Bool = true):Void
@@ -118,6 +126,7 @@ class CharacterEditor extends MusicBeatState
 		if(FlxG.keys.justPressed.F)
 		{
 			char.flipX = !char.flipX;
+			ghost.flipX = char.flipX;
 		}
 
 		if (FlxG.keys.justPressed.E)
@@ -168,6 +177,11 @@ class CharacterEditor extends MusicBeatState
 
 			updateTexts();
 			genBoyOffsets(false);
+		}
+		if (FlxG.keys.justPressed.CONTROL)
+		{
+			ghost.playAnim(animList[curAnim]);
+			ghost.offset.set(char.offset.x, char.offset.y);
 		}
 
 		var upP = FlxG.keys.anyJustPressed([UP]);

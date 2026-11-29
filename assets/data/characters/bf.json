@@ -1,8 +1,8 @@
 {
   "path": "characters/BF",
-  "globalOffset": [0, 0],
+  "globalOffset": [-100, 0],
   "gameOffset": [0, 0],
-  "camOffset": [0, 0],
+  "camOffset": [-50, -150],
   "antialiasing": true,
   "icon": "bf",
   "nativelyPlayable": true,
@@ -15,43 +15,43 @@
     },
     {
       "name": "singUP",
-      "prefix": "BF NOTE UP0",
-      "offset": [-29, 27]
+      "prefix": "BF NOTE UP",
+      "offset": [11, 66]
     },
     {
       "name": "singLEFT",
-      "prefix": "BF NOTE LEFT0",
-      "offset": [12, -6]
+      "prefix": "BF NOTE LEFT",
+      "offset": [-6, 4]
     },
     {
       "name": "singRIGHT",
-      "prefix": "BF NOTE RIGHT0",
-      "offset": [-38, -7]
+      "prefix": "BF NOTE RIGHT",
+      "offset": [42, 7]
     },
     {
       "name": "singDOWN",
-      "prefix": "BF NOTE DOWN0",
-      "offset": [-10, -50]
+      "prefix": "BF NOTE DOWN",
+      "offset": [2, -43]
     },
     {
       "name": "singUPmiss",
       "prefix": "BF NOTE UP MISS",
-      "offset": [-29,27]
+      "offset": [13, 64]
     },
     {
       "name": "singLEFTmiss",
       "prefix": "BF NOTE LEFT MISS",
-      "offset": [12,24]
+      "offset": [-4, 13]
     },
     {
       "name": "singRIGHTmiss",
       "prefix": "BF NOTE RIGHT MISS",
-      "offset": [-30,21]
+      "offset": [38,17]
     },
     {
       "name": "singDOWNmiss",
       "prefix": "BF NOTE DOWN MISS",
-      "offset": [-11,-19]
+      "offset": [9, -24]
     },
     {
       "name": "hey",
@@ -62,7 +62,7 @@
       "name": "scared",
       "prefix": "BF idle shaking",
       "looped": true,
-      "offset": [-4,0]
+      "offset": [7,-5]
     }
   ]
 }

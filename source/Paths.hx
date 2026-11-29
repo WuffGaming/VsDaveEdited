@@ -2,6 +2,7 @@ package;
 
 import flixel.FlxG;
 import flixel.graphics.frames.FlxAtlasFrames;
+import animate.FlxAnimateFrames;
 import openfl.utils.AssetType;
 
 class Paths
@@ -225,13 +226,12 @@ class Paths
 		}
 	}
 
-	inline static public function getSparrowAtlas(key:String, ?library:String)
-	{
+	inline static public function getSparrowAtlas(key:String, ?library:String):FlxAtlasFrames
 		return FlxAtlasFrames.fromSparrow(image(key, library), file('images/$key.xml', library));
-	}
 
-	inline static public function getPackerAtlas(key:String, ?library:String)
-	{
+	inline static public function getPackerAtlas(key:String, ?library:String):FlxAtlasFrames
 		return FlxAtlasFrames.fromSpriteSheetPacker(image(key, library), file('images/$key.txt', library));
-	}
+
+	inline static public function getAnimateAtlas(key:String, ?settings:FlxAnimateSettings, ?unique:Bool):FlxAnimateFrames
+		return FlxAnimateFrames.fromAnimate('assets/images/' + key, null, null, null, unique, settings);
 }

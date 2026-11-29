@@ -19,6 +19,8 @@ typedef AnimationData =
 
 	var ?indices:Array<Int>; // If using indices, specify said indices. Plays full animation if null.
 
+	var label:Null<Bool>; // Frame label shit for AnimateAtlas
+
 	var offset:Array<Int>; // Offset of Animation
 
 	var flippedOffset:Array<Int>; // Optional parameter for Characters.hx
