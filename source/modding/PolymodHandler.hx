@@ -73,7 +73,6 @@ class PolymodHandler
 	{
 		// Create the mod root if it doesn't exist.
 		createModRoot();
-		trace('Initializing Polymod (using all mods)...');
 		loadModsById(getAllModIds());
 	}
 
@@ -83,17 +82,6 @@ class PolymodHandler
 	 */
 	public static function loadModsById(ids:Array<String>):Void
 	{
-		if (ids.length == 0)
-		{
-			trace('You attempted to load zero mods.');
-		}
-		else
-		{
-			trace('Attempting to load ${ids.length} mods...');
-		}
-
-		buildImports();
-
 		if (modFileSystem == null)
 			modFileSystem = buildFileSystem();
 
@@ -128,26 +116,9 @@ class PolymodHandler
 			loadScriptsAsync: #if html5 true #else false #end,
 		});
 
-		if (loadedModList == null)
-		{
-			trace('An error occurred! Failed when loading mods!');
-		}
-		else
-		{
-			if (loadedModList.length == 0)
-			{
-				trace('Mod loading complete. We loaded no mods / ${ids.length} mods.');
-			}
-			else
-			{
-				trace('Mod loading complete. We loaded ${loadedModList.length} / ${ids.length} mods.');
-			}
-		}
-
 		loadedModIds = [];
 		for (mod in loadedModList)
 		{
-			trace('  * ${mod.title} v${mod.modVersion} [${mod.id}]');
 			loadedModIds.push(mod.id);
 		}
 
@@ -209,20 +180,6 @@ class PolymodHandler
 		return output;
 	}
 
-	static function buildImports():Void
-	{
-		// Add default imports for common classes.
-        static final DEFAULT_IMPORTS:Array<Class<Dynamic>> = [
-            Paths,
-            flixel.FlxG
-        ];
-
-		for (cls in DEFAULT_IMPORTS)
-		{
-			Polymod.addDefaultImport(cls);
-		}
-	}
-
 	/**
 	 * Build a list of file paths that will be ignored in mods.
 	 */
@@ -256,7 +213,6 @@ class PolymodHandler
 	 */
 	public static function getAllMods():Array<ModMetadata>
 	{
-		trace('Scanning the mods folder...');
 
 		if (modFileSystem == null)
 			modFileSystem = buildFileSystem();
@@ -267,7 +223,6 @@ class PolymodHandler
 			fileSystem: modFileSystem,
 			errorCallback: PolymodErrorHandler.onPolymodError
 		});
-		trace('Found ${modMetadata.length} mods when scanning.');
 		return modMetadata;
 	}
 
