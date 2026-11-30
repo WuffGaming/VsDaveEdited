@@ -9,8 +9,6 @@ class GitarooPause extends MusicBeatState
 	var replayButton:FlxSprite;
 	var cancelButton:FlxSprite;
 
-	var suckMyBambis:Array<String> = ['bambi', 'bambi-new', 'bambi-splitathon', 'bambi-angey', 'bambi-old', 'bambi-bevel', 'bambi-farmer-beta', 'bambi-3d', 'bambi-unfair'];
-
 	var replaySelect:Bool = false;
 
 	public function new():Void
@@ -27,7 +25,7 @@ class GitarooPause extends MusicBeatState
 		add(bg);
 
 		var bf:FlxSprite = new FlxSprite(0, 30);
-		if(suckMyBambis.contains(PlayState.formoverride.toLowerCase()))
+		if(PlayState.formoverride.toLowerCase().contains('bambi'))
 			bf.frames = Paths.getSparrowAtlas('pauseAlt/bambLol');
 		else
 			bf.frames = Paths.getSparrowAtlas('pauseAlt/bfLol');
@@ -67,11 +65,11 @@ class GitarooPause extends MusicBeatState
 		{
 			if (replaySelect)
 			{
-				FlxG.switchState(new PlayState());
+				FlxG.switchState(()->new PlayState());
 			}
 			else
 			{
-				FlxG.switchState(new MainMenuState());
+				FlxG.switchState(()->new MainMenuState());
 			}
 		}
 

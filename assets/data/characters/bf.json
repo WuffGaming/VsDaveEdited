@@ -1,8 +1,8 @@
 {
   "path": "characters/BF",
-  "globalOffset": [-100, 0],
+  "globalOffset": [-50, 0],
   "gameOffset": [0, 0],
-  "camOffset": [-50, -150],
+  "camOffset": [-75, -150],
   "antialiasing": true,
   "icon": "bf",
   "nativelyPlayable": true,
@@ -26,7 +26,7 @@
     {
       "name": "singRIGHT",
       "prefix": "BF NOTE RIGHT",
-      "offset": [42, 7]
+      "offset": [-42, 7]
     },
     {
       "name": "singDOWN",
@@ -46,7 +46,7 @@
     {
       "name": "singRIGHTmiss",
       "prefix": "BF NOTE RIGHT MISS",
-      "offset": [38,17]
+      "offset": [-38,17]
     },
     {
       "name": "singDOWNmiss",

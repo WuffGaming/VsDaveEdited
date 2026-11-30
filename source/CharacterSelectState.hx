@@ -37,7 +37,7 @@ class CharacterInSelect
 
 class CharacterSelectState extends MusicBeatState
 {
-	public var char:Boyfriend;
+	public var char:Character;
 	public var current:Int = 0;
 	public var curForm:Int = 0;
 	public var notemodtext:FlxText;
@@ -295,7 +295,7 @@ class CharacterSelectState extends MusicBeatState
 		characterText.text = currentSelectedCharacter.polishedNames[curForm];
 		if (char != null)
 			char.destroy();
-		char = new Boyfriend(FlxG.width / 2, FlxG.height / 2, currentSelectedCharacter.names[curForm]);
+		char = new Character(FlxG.width / 2, FlxG.height / 2, currentSelectedCharacter.names[curForm], true);
 		char.screenCenter();
 		char.y = 450;
 

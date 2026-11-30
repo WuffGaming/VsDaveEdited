@@ -8,34 +8,34 @@ import flixel.graphics.frames.FlxFramesCollection;
 
 class Character extends FlxAnimate
 {
-	public var canAutoDance:Bool = true;
-
-	public var animOffsets:Map<String, Array<Dynamic>>;
-
+	// Character State Stuff
 	public var isPlayer:Bool = false;
+	public var isStunned:Bool = false;
+	public var isDead:Bool = false;
+	public var canDance:Bool = true;
+	public var canSing:Bool = true;
+	public var canMove:Bool = true;
+
+	// Information stuff
 	public var curCharacter:String = 'bf';
 	public var icon:String = 'face';
 	public var altIcon:String = 'bf-old';
 	public var noteStyle:String = 'default';
-
-	public var holdTimer:Float = 0;
-	public var canDance:Bool = true;
-	public var canSing:Bool = true;
-
-	public var useVSliceSustains = false;
 	public var deadForm:String = 'bf-dead';
-
+	
+	// Dance/Sing Stuff
 	public var danceSequence:Array<String> = ['idle'];
 	public var dancePos:Int = 0;
-
 	public var dancingBeat:Int = 2;
-
+	public var holdTimer:Float = 0;
 	public var nativelyPlayable:Bool = false;
+	public var useVSliceSustains = false;
 
+	// Offset Stuff
 	public var globalOffset:Array<Float> = [0, 0];
 	public var gameOffset:Array<Float> = [0, 0];
 	public var camOffset:Array<Float> = [0, 0];
-	public var charScale:Float = 1;
+	public var animOffsets:Map<String, Array<Dynamic>>;
 
 	public function new(x:Float, y:Float, ?character:String = "bf", ?isPlayer:Bool = false)
 	{
@@ -80,7 +80,8 @@ class Character extends FlxAnimate
 
 		useVSliceSustains = data.vsliceHold == null ? false : data.vsliceHold;
 
-		charScale = data.scale == null ? 1 : data.scale; // add normal
+		// charScale doesnt need to be global lmao?
+		var charScale = data.scale == null ? 1 : data.scale; // add normal
 
 		noteStyle = data.noteStyle == null ? 'default' : data.noteStyle; // add hard
 
@@ -143,6 +144,7 @@ class Character extends FlxAnimate
 			return;
 		}
 
+		// this is technically very useless
 		if (data.scaleSize)
 			scale.set(charScale, charScale); // scale can be a float
 		else
@@ -160,29 +162,44 @@ class Character extends FlxAnimate
 
 	override function update(elapsed:Float)
 	{
+		if (animation == null || animation.curAnim == null)
+		{
+			super.update(elapsed);
+			return;
+		}
 		super.update(elapsed);
-		if (animation == null)
-		{
-			super.update(elapsed);
-			return;
-		}
-		else if (animation.curAnim == null)
-		{
-			super.update(elapsed);
-			return;
-		}
-		if (!nativelyPlayable && !isPlayer || canAutoDance)
-		{
-			if (animation.curAnim.name.startsWith('sing'))
+		if (canMove) {
+			if (!isPlayer)
 			{
-				holdTimer += elapsed;
+				if (animation.curAnim.name.startsWith('sing'))
+				{
+					holdTimer += elapsed;
+				}
+
+				var stepWait:Float = 4;
+				if (holdTimer >= Conductor.stepCrochet * stepWait * 0.001)
+				{
+					dance();
+					holdTimer = 0;
+				}
+			}
+			else {
+				if (animation.curAnim.name.startsWith('sing'))
+				{
+					holdTimer += elapsed;
+				}
+				else
+					holdTimer = 0;
+
+				if (animation.curAnim.name.endsWith('miss') && animation.curAnim.finished)
+				{
+					dance();
+				}
 			}
 
-			var stepWait:Float = 4;
-			if (holdTimer >= Conductor.stepCrochet * stepWait * 0.001)
+			if (isDead && animation.curAnim.name == 'firstDeath' && animation.curAnim.finished)
 			{
-				dance();
-				holdTimer = 0;
+				playAnim('deathLoop');
 			}
 		}
 	}

@@ -40,7 +40,7 @@ class CharacterEditor extends MusicBeatState
 		add(gridBG);
 
 		char = new Character(0, 0, daAnim);
-		char.canAutoDance = false;
+		char.canMove = false;
 		char.screenCenter();
 		add(char);
 
@@ -80,7 +80,7 @@ class CharacterEditor extends MusicBeatState
 	function createGhost(char:Character) {
 		if (ghost != null) remove(ghost);
 		ghost = new Character(char.x, char.y, char.curCharacter);
-		ghost.canAutoDance = false;
+		ghost.canMove = false;
 		ghost.useRenderTexture = true;
 		ghost.alpha = 0.5;
 		ghost.playAnim(ghost.danceSequence[0], true);

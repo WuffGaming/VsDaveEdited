@@ -25,7 +25,7 @@ class DiscordClient
 		discordPresence.details = details;
 		discordPresence.largeImageKey = "icon_logo";
 		discordPresence.smallImageKey = "icon64";
-		discordPresence.largeImageText = "Goldagunner";
+		discordPresence.largeImageText = "Dav:E Engine";
 		Discord.UpdatePresence(cpp.RawConstPointer.addressOf(discordPresence));
 	}
 	

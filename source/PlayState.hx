@@ -85,7 +85,7 @@ class PlayState extends MusicBeatState
 
 	public static var dad:Character;
 	public static var gf:Character;
-	public static var boyfriend:Boyfriend;
+	public static var boyfriend:Character;
 
 	public static var instance:PlayState = null; // Current PlayState, allows other objects to access certain values.
 
@@ -284,11 +284,11 @@ class PlayState extends MusicBeatState
 
 		if (formoverride == "none" || formoverride == "bf")
 		{
-			boyfriend = new Boyfriend(770, 450, SONG.player1);
+			boyfriend = new Character(770, 450, SONG.player1, true);
 		}
 		else
 		{
-			boyfriend = new Boyfriend(770, 450, formoverride);
+			boyfriend = new Character(770, 450, formoverride, true);
 		}
 
 		boyfriend.x += boyfriend.gameOffset[0];
@@ -743,6 +743,7 @@ class PlayState extends MusicBeatState
 	}
 	override function openSubState(SubState:FlxSubState)
 	{
+		scriptPack.callScripts("openSubState", [SubState]);
 		if (paused)
 		{
 			if (FlxG.sound.music != null)
@@ -995,7 +996,7 @@ class PlayState extends MusicBeatState
 		{
 			if(!perfectMode)
 			{
-				boyfriend.stunned = true;
+				boyfriend.isStunned = true;
 
 				persistentUpdate = false;
 				persistentDraw = false;
@@ -1171,7 +1172,7 @@ class PlayState extends MusicBeatState
 	{
 		if (boyfriend != null)
 			remove(boyfriend);
-		boyfriend = new Boyfriend(x, y, char);
+		boyfriend = new Character(x, y, char, true);
 		if (reposition)
 		{
 			boyfriend.x += boyfriend.gameOffset[0];
@@ -1487,7 +1488,7 @@ class PlayState extends MusicBeatState
 		var controlArray:Array<Bool> = [leftP, downP, upP, rightP];
 
 		// FlxG.watch.addQuick('asdfa', upP);
-		if ((upP || rightP || downP || leftP) && !boyfriend.stunned && generatedMusic)
+		if ((upP || rightP || downP || leftP) && !boyfriend.isStunned && generatedMusic)
 		{
 			boyfriend.holdTimer = 0;
 
@@ -1633,7 +1634,7 @@ class PlayState extends MusicBeatState
 
 	function noteMiss(direction:Int = 1):Void
 	{
-		if (!boyfriend.stunned)
+		if (!boyfriend.isStunned)
 		{
 			var healthDetriment = 0.04;
 			var scoreDetriment = 10;
@@ -1933,14 +1934,14 @@ class PlayState extends MusicBeatState
 	{
 		if (boyfriend != null)
 		{
-			boyfriend.stunned = true;
+			boyfriend.isStunned = true;
 		}
 		var newthing:FlxSprite = new FlxSprite(9000,-9000).loadGraphic(Paths.image(graphic));
 		add(newthing);
 		remove(newthing);
 		if (boyfriend != null)
 		{
-			boyfriend.stunned = false;
+			boyfriend.isStunned = false;
 		}
 	}
 
