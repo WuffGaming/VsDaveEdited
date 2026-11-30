@@ -92,14 +92,14 @@ class PlayState extends MusicBeatState
 	public var notes:FlxTypedGroup<Note>;
 	public var unspawnNotes:Array<Note> = [];
 
-	public var strumLine:FlxSprite;
+	public var strumLine:StrumNote;
 	public var curSection:Int = 0;
 
 	public var camFollow:FlxObject;
 
 	public static var prevCamFollow:FlxObject;
 
-	public var strumLineNotes:FlxTypedGroup<FlxSprite>;
+	public var strumLineNotes:FlxTypedGroup<StrumNote>;
 
 	public var playerStrums:FlxTypedGroup<StrumNote>;
 	public var dadStrums:FlxTypedGroup<StrumNote>;
@@ -308,13 +308,14 @@ class PlayState extends MusicBeatState
 
 		Conductor.songPosition = -5000;
 
-		strumLine = new FlxSprite(0, 50).makeGraphic(FlxG.width, 10);
+		strumLine = new StrumNote(0, 50);
+		strumLine.makeGraphic(FlxG.width, 10);
 		strumLine.scrollFactor.set();
 
 		if (downscroll)
 			strumLine.y = FlxG.height - 165;
 
-		strumLineNotes = new FlxTypedGroup<FlxSprite>();
+		strumLineNotes = new FlxTypedGroup<StrumNote>();
 		add(strumLineNotes);
 
 		playerStrums = new FlxTypedGroup<StrumNote>();
@@ -743,7 +744,6 @@ class PlayState extends MusicBeatState
 	}
 	override function openSubState(SubState:FlxSubState)
 	{
-		scriptPack.callScripts("openSubState", [SubState]);
 		if (paused)
 		{
 			if (FlxG.sound.music != null)
@@ -1038,8 +1038,7 @@ class PlayState extends MusicBeatState
 
 		if (generatedMusic)
 		{
-			notes.forEachAlive(function(daNote:Note)
-			{
+			notes.forEachAlive(function(daNote:Note) {
 				if (daNote.y > FlxG.height)
 				{
 					daNote.active = false;
@@ -1050,6 +1049,17 @@ class PlayState extends MusicBeatState
 					daNote.visible = true;
 					daNote.active = true;
 				}
+
+				var linkedNote = daNote.linkedStrumNote != null ? daNote.linkedStrumNote : strumLine;
+				var strumliney = linkedNote.y;
+
+				if (downscroll)
+					daNote.y = (strumliney - (Conductor.songPosition - daNote.strumTime) * (-0.45 * FlxMath.roundDecimal(SONG.speed * daNote.scrollSpeed, 2)));
+				else
+					daNote.y = (strumliney - (Conductor.songPosition - daNote.strumTime) * (0.45 * FlxMath.roundDecimal(SONG.speed * daNote.scrollSpeed, 2)));
+
+				if (daNote.isSustainNote)
+					daNote.clip(linkedNote);
 
 				if (!daNote.mustPress && daNote.wasGoodHit)
 				{
@@ -1064,33 +1074,30 @@ class PlayState extends MusicBeatState
 					}
 
 					//'LEFT', 'DOWN', 'UP', 'RIGHT'
-					var fuckingDumbassBullshitFuckYou:String;
-					fuckingDumbassBullshitFuckYou = notestuffs[Math.round(Math.abs(daNote.noteData)) % 4];
+					var singAnim:String;
+					singAnim = notestuffs[Math.round(Math.abs(daNote.noteData)) % 4];
 					if(dad.nativelyPlayable)
 					{
 						switch(notestuffs[Math.round(Math.abs(daNote.noteData)) % 4])
 						{
 							case 'LEFT':
-								fuckingDumbassBullshitFuckYou = 'RIGHT';
+								singAnim = 'RIGHT';
 							case 'RIGHT':
-								fuckingDumbassBullshitFuckYou = 'LEFT';
+								singAnim = 'LEFT';
 						}
 					}
 					scriptPack.callScripts('onDadHit', [daNote]);
 					scriptPack.callScripts('onNoteHit', [daNote]);
-					dad.playAnim('sing' + fuckingDumbassBullshitFuckYou + altAnim, true);
+					dad.playAnim('sing' + singAnim + altAnim, true);
 					dadStrums.forEach(function(sprite:StrumNote) {
 					if (Math.abs(Math.round(Math.abs(daNote.noteData)) % 4) == sprite.ID)
 						{
 							sprite.playAnim('confirm', true);
-							sprite.centerOffsets();
 
 							sprite.animation.onFinish.add(function(name:String)
 							{
-								sprite.playAnim('static',true);
-								sprite.centerOffsets();
+								sprite.playAnim('static', true);
 							});
-
 						}
 					});
 
@@ -1099,24 +1106,15 @@ class PlayState extends MusicBeatState
 					if (SONG.needsVoices)
 						vocals.volume = 1;
 
-					daNote.kill();
-					notes.remove(daNote, true);
-					daNote.destroy();
+					if (!daNote.isSustainNote)
+					{
+						daNote.kill();
+						notes.remove(daNote, true);
+						daNote.destroy();
+					}
 				}
-				var strumliney = daNote.linkedStrumNote != null ? daNote.linkedStrumNote.y : strumLine.y;
 
-				if (downscroll)
-					daNote.y = (strumliney - (Conductor.songPosition - daNote.strumTime) * (-0.45 * FlxMath.roundDecimal(SONG.speed * daNote.scrollSpeed, 2)));
-				else
-					daNote.y = (strumliney - (Conductor.songPosition - daNote.strumTime) * (0.45 * FlxMath.roundDecimal(SONG.speed * daNote.scrollSpeed, 2)));
-				// trace(daNote.y);
-				// WIP interpolation shit? Need to fix the pause issue
-				// daNote.y = (strumLine.y - (songTime - daNote.strumTime) * (0.45 * PlayState.SONG.speed));
-
-				//todo: better method?
-				
-
-				if (daNote.y >= strumliney + 106 && downscroll || daNote.y < -daNote.height && !downscroll)
+				if (downscroll ? (daNote.y >= strumliney * 1.5) : (daNote.y < -daNote.height))
 				{
 					if (daNote.isSustainNote && daNote.wasGoodHit)
 					{
@@ -1126,18 +1124,19 @@ class PlayState extends MusicBeatState
 					}
 					else
 					{
-						if(daNote.mustPress && daNote.finishedGenerating)
+						if (daNote.mustPress && (daNote.tooLate || !daNote.wasGoodHit))
+						{
 							noteMiss(daNote.noteData);
-						health -= 0.075;
-						vocals.volume = 0;
+							health -= 0.075;
+							vocals.volume = 0;
+						}
+
+						if (!daNote.isSustainNote) {
+							daNote.kill();
+							notes.remove(daNote, true);
+							daNote.destroy();
+						}
 					}
-
-					daNote.active = false;
-					daNote.visible = false;
-
-					daNote.kill();
-					notes.remove(daNote, true);
-					daNote.destroy();
 				}
 			});
 		}
@@ -1546,7 +1545,7 @@ class PlayState extends MusicBeatState
 					}
 				}
 				
-				if (daNote.wasGoodHit)
+				if (!daNote.isSustainNote && daNote.wasGoodHit)
 				{
 					daNote.kill();
 					notes.remove(daNote, true);
@@ -1801,14 +1800,18 @@ class PlayState extends MusicBeatState
 			note.wasGoodHit = true;
 			vocals.volume = 1;
 
-			note.kill();
-			notes.remove(note, true);
-			note.destroy();
+			if (!note.isSustainNote)
+			{
+				note.kill();
+				notes.remove(note, true);
+				note.destroy();
+			}
+			else
+				note.clip(note.linkedStrumNote);
 
 			updateAccuracy();
 		}
 	}
-
 
 	override function stepHit()
 	{

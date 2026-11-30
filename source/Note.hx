@@ -1,17 +1,9 @@
 package;
 
-import flixel.math.FlxRandom;
-import flixel.FlxState;
+
 import flixel.FlxG;
 import flixel.FlxSprite;
-import flixel.graphics.frames.FlxAtlasFrames;
-import flixel.math.FlxMath;
-import flixel.util.FlxColor;
-#if polymod
-import polymod.format.ParseRules.TargetSignatureElement;
-#end
-
-using StringTools;
+import flixel.math.FlxRect;
 
 class Note extends FlxSprite
 {
@@ -232,5 +224,36 @@ class Note extends FlxSprite
 				});
 			}
 		}
+	}
+
+	// i took this all from nightmarevision
+	public function clip(strum:StrumNote)
+	{
+		if (strum.sustainReduce && wasGoodHit && Conductor.songPosition >= strumTime)
+		{
+			final x:Float = (x - strum.x - (strum.width - width) * .5), y:Float = (y - strum.y - strum.height * .5);
+			final mag:Float = Math.sqrt(x * x + y * y);
+			
+			var swagRect:FlxRect = getRect();
+			
+			swagRect.y = (mag / scale.y);
+			swagRect.height -= swagRect.y;
+			
+			clipRect = swagRect;
+		}
+	}
+
+	var _cacheRect:Null<FlxRect> = null; // jsut for pooling
+
+	inline function getRect()
+	{
+		final rect = (clipRect ?? _cacheRect ?? (_cacheRect = FlxRect.get()));
+		
+		rect.x = 0;
+		rect.y = 0;
+		rect.width = frameWidth;
+		rect.height = frameHeight;
+		
+		return rect;
 	}
 }

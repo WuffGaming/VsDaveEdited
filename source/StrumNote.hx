@@ -4,6 +4,8 @@ import flixel.FlxSprite;
 
 class StrumNote extends FlxSprite
 {
+	public var sustainReduce:Bool = true;
+	
 	public function new(x:Float, y:Float)
 	{
 		super(x, y);

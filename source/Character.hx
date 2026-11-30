@@ -1,10 +1,6 @@
 package;
 
 import animate.FlxAnimate;
-import animate.FlxAnimateFrames;
-
-import flixel.graphics.frames.FlxAtlasFrames;
-import flixel.graphics.frames.FlxFramesCollection;
 
 class Character extends FlxAnimate
 {
@@ -78,18 +74,18 @@ class Character extends FlxAnimate
 
 		flipX = data.flipX == null ? false : data.flipX;
 
-		useVSliceSustains = data.vsliceHold == null ? false : data.vsliceHold;
-
-		// charScale doesnt need to be global lmao?
-		var charScale = data.scale == null ? 1 : data.scale; // add normal
+		useVSliceSustains = data.vsliceHold == null ? false : data.vsliceHold; // add normal
 
 		noteStyle = data.noteStyle == null ? 'default' : data.noteStyle; // add hard
 
 		altIcon = data.altIcon == null ? 'bf-old' : data.altIcon; // add extreme
 
-		deadForm = data.deathSkin == null ? 'bf-dead' : data.deathSkin; // add extremely impossible
+		deadForm = data.deathSkin == null ? 'bf-dead' : data.deathSkin; // add impossible
 
 		icon = data.icon;
+
+		// charScale doesnt need to be global lmao?
+		var charScale = data.scale == null ? 1 : data.scale; // add gubby
 
 		try {
 			if (Paths.getAnimateAtlas(data.path) != null)
@@ -101,6 +97,8 @@ class Character extends FlxAnimate
 		}
 		catch (e) {
 			trace(e.details());
+			curCharacter = 'bf';
+			parseDataFile();
 			return;
 		}
 		if (frames != null) {
