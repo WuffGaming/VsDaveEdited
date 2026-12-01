@@ -428,7 +428,7 @@ class PlayState extends MusicBeatState
 	}
 
 	var startTimer:FlxTimer;
-	var perfectMode:Bool = false;
+	
 
 	function startCountdown():Void
 	{
@@ -895,17 +895,14 @@ class PlayState extends MusicBeatState
 
 		if (health <= 0)
 		{
-			if(!perfectMode)
-			{
-				boyfriend.isStunned = true;
+			boyfriend.isStunned = true;
 
-				persistentUpdate = false;
-				persistentDraw = false;
-				paused = true;
-	
-				vocals.stop();
-				FlxG.sound.music.stop();
-			}
+			persistentUpdate = false;
+			persistentDraw = false;
+			paused = true;
+
+			vocals.stop();
+			FlxG.sound.music.stop();
 
 			openSubState(new GameOverSubstate(boyfriend.getScreenPosition().x, boyfriend.getScreenPosition().y, boyfriend.deadForm));
 
@@ -924,9 +921,6 @@ class PlayState extends MusicBeatState
 			#end
 		}
 		ZoomCam(focusOnDadGlobal);
-
-		if (!inCutscene)
-			keyShit();
 
 		#if debug
 		if (FlxG.keys.justPressed.ONE)
@@ -1061,7 +1055,7 @@ class PlayState extends MusicBeatState
 		if (canContinue)
 			LoadingState.loadAndSwitchState(new PlayState());
 	}
-	private function popUpScore(strumtime:Float, notedata:Int):Void
+	public function popUpScore(strumtime:Float, notedata:Int):Void
 	{
 		var noteDiff:Float = Math.abs(strumtime - Conductor.songPosition);
 		vocals.volume = 1;
@@ -1229,270 +1223,9 @@ class PlayState extends MusicBeatState
 		}
 	}
 
-	var upHold:Bool = false;
-	var downHold:Bool = false;
-	var rightHold:Bool = false;
-	var leftHold:Bool = false;
 
-	private function keyShit():Void
-	{
-		// HOLDING
-		var up = controls.UP;
-		var right = controls.RIGHT;
-		var down = controls.DOWN;
-		var left = controls.LEFT;
 
-		var upP = controls.UP_P;
-		var rightP = controls.RIGHT_P;
-		var downP = controls.DOWN_P;
-		var leftP = controls.LEFT_P;
-
-		var upR = controls.UP_R;
-		var rightR = controls.RIGHT_R;
-		var downR = controls.DOWN_R;
-		var leftR = controls.LEFT_R;
-
-		var controlArray:Array<Bool> = [leftP, downP, upP, rightP];
-
-		// FlxG.watch.addQuick('asdfa', upP);
-		if ((upP || rightP || downP || leftP) && !boyfriend.isStunned && generatedMusic)
-		{
-			boyfriend.holdTimer = 0;
-
-			var possibleNotes:Array<Note> = [];
-
-			var ignoreList:Array<Int> = [];
-
-			playerStrums.notes.forEachAlive(function(daNote:Note)
-			{
-				if (daNote.canBeHit && daNote.mustPress && !daNote.tooLate && !daNote.wasGoodHit && !daNote.isSustainNote && daNote.finishedGenerating)
-				{
-					possibleNotes.push(daNote);
-				}
-			});
-
-			possibleNotes.sort((a, b) -> Std.int(a.noteData - b.noteData)); //sorting twice is necessary as far as i know
-			haxe.ds.ArraySort.sort(possibleNotes, function(a, b):Int {
-				var notetypecompare:Int = Std.int(a.noteData - b.noteData);
-
-				if (notetypecompare == 0)
-				{
-					return Std.int(a.strumTime - b.strumTime);
-				}
-				return notetypecompare;
-			});
-
-			
-
-			if (possibleNotes.length > 0)
-			{
-				var daNote = possibleNotes[0];
-
-				if (perfectMode)
-					noteCheck(true, daNote);
-
-				// Jump notes
-				var lasthitnote:Int = -1;
-				var lasthitnotetime:Float = -1;
-
-				for (note in possibleNotes) 
-				{
-					if (controlArray[note.noteData % 4])
-					{
-						if (lasthitnotetime > Conductor.songPosition - Conductor.safeZoneOffset
-							&& lasthitnotetime < Conductor.songPosition + (Conductor.safeZoneOffset * 0.2)) //reduce the past allowed barrier just so notes close together that aren't jacks dont cause missed inputs
-						{
-							if ((note.noteData % 4) == (lasthitnote % 4))
-							{
-								continue; //the jacks are too close together
-							}
-						}
-						lasthitnote = note.noteData;
-						lasthitnotetime = note.strumTime;
-						goodNoteHit(note);
-					}
-				}
-				
-				if (!daNote.isSustainNote && daNote.wasGoodHit)
-				{
-					playerStrums.removeNote(daNote);
-				}
-			}
-			else if (!theFunne)
-			{
-				if(!inCutscene)
-					badNoteCheck(null);
-			}
-		}
-
-		if ((up || right || down || left) && generatedMusic)
-		{
-			playerStrums.notes.forEachAlive(function(daNote:Note)
-			{
-				if (daNote.canBeHit && daNote.mustPress && daNote.isSustainNote)
-				{
-					switch (daNote.noteData)
-					{
-						// NOTES YOU ARE HOLDING
-						case 2:
-							if (up || upHold)
-								goodNoteHit(daNote);
-						case 3:
-							if (right || rightHold)
-								goodNoteHit(daNote);
-						case 1:
-							if (down || downHold)
-								goodNoteHit(daNote);
-						case 0:
-							if (left || leftHold)
-								goodNoteHit(daNote);
-					}
-				}
-			});
-		}
-
-		if (boyfriend.holdTimer > Conductor.stepCrochet * 4 * 0.001 && !up && !down && !right && !left)
-		{
-			if (boyfriend.animation.curAnim.name.startsWith('sing') && !boyfriend.animation.curAnim.name.endsWith('miss'))
-			{
-				boyfriend.dance();
-			}
-		}
-
-		playerStrums.forEach(function(spr:StrumNote)
-		{
-			switch (spr.ID)
-			{
-				case 2:
-					if (upP && spr.animation.curAnim.name != 'confirm')
-					{
-						spr.playAnim('pressed');
-					}
-					if (upR)
-					{
-						spr.playAnim('static');
-					}
-				case 3:
-					if (rightP && spr.animation.curAnim.name != 'confirm')
-						spr.playAnim('pressed');
-					if (rightR)
-					{
-						spr.playAnim('static');
-					}
-				case 1:
-					if (downP && spr.animation.curAnim.name != 'confirm')
-						spr.playAnim('pressed');
-					if (downR)
-					{
-						spr.playAnim('static');
-					}
-				case 0:
-					if (leftP && spr.animation.curAnim.name != 'confirm')
-						spr.playAnim('pressed');
-					if (leftR)
-					{
-						spr.playAnim('static');
-					}
-			}
-		});
-	}
-
-	public function noteMiss(direction:Int = 1):Void
-	{
-		if (!boyfriend.isStunned)
-		{
-			var healthDetriment = 0.04;
-			var scoreDetriment = 10;
-			var missDetriment = 1;
-			var gfSad:Bool = true;
-			var loseCombo:Bool = true;
-			var missSound:Bool = true;
-			var missAnimation:Bool = true;
-			var updateAccuracyOnMiss:Bool = true;
-
-			scriptPack.callScripts("onMiss", [healthDetriment, scoreDetriment, missDetriment, gfSad, loseCombo, missSound, missAnimation, updateAccuracyOnMiss]);
-			health -= healthDetriment;
-			if (combo > 5 && gf.animOffsets.exists('sad') && gfSad)
-			{
-				gf.playAnim('sad');
-			}
-			if (loseCombo) combo = 0;
-			misses += missDetriment;
-
-			songScore -= scoreDetriment;
-
-			if (missSound) FlxG.sound.play(Paths.soundRandom('missnote', 1, 3), FlxG.random.float(0.1, 0.2));
-
-			if (missAnimation) {
-				if (boyfriend.animation.getByName("singLEFTmiss") != null)
-				{
-					//'LEFT', 'DOWN', 'UP', 'RIGHT'
-					var fuckingDumbassBullshitFuckYou:String;
-					fuckingDumbassBullshitFuckYou = notestuffs[Math.round(Math.abs(direction)) % 4];
-					if(!boyfriend.nativelyPlayable)
-					{
-						switch(notestuffs[Math.round(Math.abs(direction)) % 4])
-						{
-							case 'LEFT':
-								fuckingDumbassBullshitFuckYou = 'RIGHT';
-							case 'RIGHT':
-								fuckingDumbassBullshitFuckYou = 'LEFT';
-						}
-					}
-					boyfriend.playAnim('sing' + fuckingDumbassBullshitFuckYou + "miss", true);
-				}
-				else
-				{
-					boyfriend.color = 0xFF000084;
-					//'LEFT', 'DOWN', 'UP', 'RIGHT'
-					var fuckingDumbassBullshitFuckYou:String;
-					fuckingDumbassBullshitFuckYou = notestuffs[Math.round(Math.abs(direction)) % 4];
-					if(!boyfriend.nativelyPlayable)
-					{
-						switch(notestuffs[Math.round(Math.abs(direction)) % 4])
-						{
-							case 'LEFT':
-								fuckingDumbassBullshitFuckYou = 'RIGHT';
-							case 'RIGHT':
-								fuckingDumbassBullshitFuckYou = 'LEFT';
-						}
-					}
-					boyfriend.playAnim('sing' + fuckingDumbassBullshitFuckYou, true);
-				}
-			}
-			if (updateAccuracyOnMiss) updateAccuracy();
-		}
-	}
-
-	function badNoteCheck(note:Note = null)
-	{
-		// just double pasting this shit cuz fuk u
-		// REDO THIS SYSTEM!
-		if (note != null)
-		{
-			if(note.mustPress && note.finishedGenerating)
-			{
-				noteMiss(note.noteData);
-			}
-			return;
-		}
-		var upP = controls.UP_P;
-		var rightP = controls.RIGHT_P;
-		var downP = controls.DOWN_P;
-		var leftP = controls.LEFT_P;
-
-		if (leftP)
-			noteMiss(0);
-		if (upP)
-			noteMiss(2);
-		if (rightP)
-			noteMiss(3);
-		if (downP)
-			noteMiss(1);
-		updateAccuracy();
-	}
-
-	function updateAccuracy()
+	public function updateAccuracy()
 	{
 		if (misses > 0 || accuracy < 96)
 			fc = false;
@@ -1502,77 +1235,6 @@ class PlayState extends MusicBeatState
 		accuracy = totalNotesHit / totalPlayed * 100;
 
 		scriptPack.callScripts('onUpdateAccuracy', [accuracy]);
-	}
-
-	function noteCheck(keyP:Bool, note:Note):Void // sorry lol
-	{
-		if (keyP)
-		{
-			goodNoteHit(note);
-		}
-		else if (!theFunne)
-		{
-			badNoteCheck(note);
-		}
-	}
-
-	function goodNoteHit(note:Note):Void
-	{
-		if (!note.wasGoodHit)
-		{
-			scriptPack.callScripts("onPlayerHit", [note]);
-			scriptPack.callScripts('onNoteHit', [note]);
-			if (!note.isSustainNote)
-			{
-				popUpScore(note.strumTime, note.noteData);
-				if (Settings.data.donoteclick)
-				{
-					FlxG.sound.play(Paths.sound('note_click'));
-				}
-				combo += 1;
-
-			}
-			else
-				totalNotesHit += 1;
-
-			if (note.isSustainNote)
-				health += 0.004;
-			else
-				health += 0.023;
-
-			//'LEFT', 'DOWN', 'UP', 'RIGHT'
-			var fuckingDumbassBullshitFuckYou:String;
-			fuckingDumbassBullshitFuckYou = notestuffs[Math.round(Math.abs(note.noteData)) % 4];
-			if(!boyfriend.nativelyPlayable)
-			{
-				switch(notestuffs[Math.round(Math.abs(note.noteData)) % 4])
-				{
-					case 'LEFT':
-						fuckingDumbassBullshitFuckYou = 'RIGHT';
-					case 'RIGHT':
-						fuckingDumbassBullshitFuckYou = 'LEFT';
-				}
-			}
-			boyfriend.playAnim('sing' + fuckingDumbassBullshitFuckYou, true);
-
-			playerStrums.forEach(function(spr:StrumNote)
-			{
-				if (Math.abs(note.noteData) == spr.ID)
-				{
-					spr.playAnim('confirm', true);
-				}
-			});
-
-			note.wasGoodHit = true;
-			vocals.volume = 1;
-
-			if (!note.isSustainNote)
-			{
-				playerStrums.removeNote(note);
-			}
-
-			updateAccuracy();
-		}
 	}
 
 	override function stepHit()
