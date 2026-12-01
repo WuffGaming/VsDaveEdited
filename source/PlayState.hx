@@ -1,58 +1,36 @@
 package;
 
-import flixel.tweens.misc.ColorTween;
-import flixel.math.FlxRandom;
-import openfl.net.FileFilter;
-import openfl.filters.BitmapFilter;
 import Section.SwagSection;
 import Song.SwagSong;
-import flixel.FlxBasic;
 import flixel.FlxCamera;
 import flixel.FlxG;
-import flixel.FlxGame;
 import flixel.FlxObject;
 import flixel.FlxSprite;
-import flixel.FlxState;
 import flixel.FlxSubState;
-import flixel.addons.display.FlxGridOverlay;
-import flixel.addons.effects.FlxTrail;
-import flixel.addons.effects.FlxTrailArea;
-import flixel.addons.effects.chainable.FlxEffectSprite;
-import flixel.addons.effects.chainable.FlxWaveEffect;
 import flixel.addons.transition.FlxTransitionableState;
-import flixel.graphics.atlas.FlxAtlas;
-import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.math.FlxMath;
 import flixel.math.FlxPoint;
-import flixel.math.FlxRect;
 import flixel.sound.FlxSound;
 import flixel.text.FlxText;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.ui.FlxBar;
-import flixel.util.FlxCollision;
 import flixel.util.FlxColor;
 import flixel.util.FlxSort;
-import flixel.util.FlxStringUtil;
 import flixel.util.FlxTimer;
-import haxe.Json;
-import openfl.display.BlendMode;
-import openfl.display.StageQuality;
-import openfl.filters.ShaderFilter;
-import flash.system.System;
+
 #if desktop
 import Discord.DiscordClient;
 #end
 
 import modding.scripting.HScriptPack;
 
-#if sys 
-import sys.io.File;
-import sys.io.Process;
-#end
-
 import stage.Stage;
+
+import note.StrumLine;
+import note.Note;
+import note.StrumNote;
 
 class PlayState extends MusicBeatState
 {
@@ -89,20 +67,20 @@ class PlayState extends MusicBeatState
 
 	public static var instance:PlayState = null; // Current PlayState, allows other objects to access certain values.
 
-	public var notes:FlxTypedGroup<Note>;
-	public var unspawnNotes:Array<Note> = [];
+	
 
-	public var strumLine:StrumNote;
 	public var curSection:Int = 0;
 
 	public var camFollow:FlxObject;
 
 	public static var prevCamFollow:FlxObject;
 
-	public var strumLineNotes:FlxTypedGroup<StrumNote>;
+	public var playerStrums:StrumLine;
+	public var dadStrums:StrumLine;
 
-	public var playerStrums:FlxTypedGroup<StrumNote>;
-	public var dadStrums:FlxTypedGroup<StrumNote>;
+	public var strumLines:FlxTypedGroup<StrumLine>;
+
+	public var unspawnNotes:Array<Note> = [];
 
 	public var camZooming:Bool = false;
 	public var focusOnDadGlobal:Bool = true;
@@ -308,19 +286,17 @@ class PlayState extends MusicBeatState
 
 		Conductor.songPosition = -5000;
 
-		strumLine = new StrumNote(0, 50);
-		strumLine.makeGraphic(FlxG.width, 10);
-		strumLine.scrollFactor.set();
+		dadStrums = new StrumLine(unspawnNotes, [dad], false);
 
-		if (downscroll)
-			strumLine.y = FlxG.height - 165;
+		playerStrums = new StrumLine(unspawnNotes, [boyfriend], true);
 
-		strumLineNotes = new FlxTypedGroup<StrumNote>();
-		add(strumLineNotes);
+		strumLines = new FlxTypedGroup<StrumLine>();
+		add(strumLines);
 
-		playerStrums = new FlxTypedGroup<StrumNote>();
-
-		dadStrums = new FlxTypedGroup<StrumNote>();
+		for (i in [dadStrums, playerStrums]) {
+			if (downscroll) i.notePosition = FlxG.height - 165;
+			strumLines.add(i);
+		}
 
 		generateSong(SONG.song);
 
@@ -383,8 +359,7 @@ class PlayState extends MusicBeatState
 
 		updateIcons();
 
-		strumLineNotes.cameras = [camHUD];
-		notes.cameras = [camHUD];
+		strumLines.cameras = [camHUD];
 		healthBar.cameras = [camHUD];
 		healthBarBG.cameras = [camHUD];
 		iconP1.cameras = [camHUD];
@@ -460,8 +435,8 @@ class PlayState extends MusicBeatState
 		scriptPack.callScripts("onCountdown");
 		inCutscene = false;
 
-		generateStaticArrows(0);
-		generateStaticArrows(1);
+		for (strumLine in strumLines) strumLine.generateStaticArrows();
+		for (strum in playerStrums.members) strum.x += FlxG.width / 2;
 
 		talking = false;
 		startedCountdown = true;
@@ -576,12 +551,11 @@ class PlayState extends MusicBeatState
 
 	private function generateSong(dataPath:String):Void
 	{
-		// FlxG.log.add(ChartParser.parse());
-
 		var songData = SONG;
 		Conductor.changeBPM(songData.bpm);
 
 		curSong = songData.song;
+
 		// ok lets preload the song stuff
 		FlxG.sound.load(Paths.inst('ingame/' + PlayState.SONG.song + '/song'));
 		if (SONG.needsVoices)
@@ -591,22 +565,16 @@ class PlayState extends MusicBeatState
 
 		FlxG.sound.list.add(vocals);
 
-		notes = new FlxTypedGroup<Note>();
-		add(notes);
-
 		var noteData:Array<SwagSection>;
 
 		// NEW SHIT
 		noteData = songData.notes;
-
-		var playerCounter:Int = 0;
 
 		var daBeats:Int = 0; // Not exactly representative of 'daBeats' lol, just how much it has looped
 
 		// this handles note creation crap and stuff lol
 		for (section in noteData)
 		{
-
 			for (songNotes in section.sectionNotes)
 			{
 				var daStrumTime:Float = songNotes[0];
@@ -625,6 +593,7 @@ class PlayState extends MusicBeatState
 					oldNote = unspawnNotes[Std.int(unspawnNotes.length - 1)];
 				else
 					oldNote = null;
+				
 				var swagNote:Note = new Note(daStrumTime, daNoteData, oldNote, false, gottaHitNote, daNoteStyle);
 				swagNote.sustainLength = songNotes[2];
 				swagNote.scrollFactor.set(0, 0);
@@ -674,74 +643,6 @@ class PlayState extends MusicBeatState
 		return FlxSort.byValues(FlxSort.ASCENDING, Obj1.strumTime, Obj2.strumTime);
 	}
 
-	private function generateStaticArrows(player:Int):Void
-	{
-		scriptPack.callScripts("onGenerateStaticArrows", [player]);
-		for (i in 0...4)
-		{
-			// FlxG.log.add(i);
-			var babyArrow:StrumNote = new StrumNote(0, strumLine.y);
-			var style = player == 1 ? boyfriend.noteStyle : dad.noteStyle;
-
-			babyArrow.frames = Paths.getSparrowAtlas('ui/game/notes/' + style);
-			babyArrow.animation.addByPrefix('green', 'arrowUP');
-			babyArrow.animation.addByPrefix('blue', 'arrowDOWN');
-			babyArrow.animation.addByPrefix('purple', 'arrowLEFT');
-			babyArrow.animation.addByPrefix('red', 'arrowRIGHT');
-
-			babyArrow.antialiasing = true;
-			babyArrow.setGraphicSize(Std.int(babyArrow.width * 0.7));
-
-			switch (Math.abs(i))
-			{
-				case 0:
-					babyArrow.x += Note.swagWidth * 0;
-					babyArrow.animation.addByPrefix('static', 'arrowLEFT');
-					babyArrow.animation.addByPrefix('pressed', 'left press', 24, false);
-					babyArrow.animation.addByPrefix('confirm', 'left confirm', 24, false);
-				case 1:
-					babyArrow.x += Note.swagWidth * 1;
-					babyArrow.animation.addByPrefix('static', 'arrowDOWN');
-					babyArrow.animation.addByPrefix('pressed', 'down press', 24, false);
-					babyArrow.animation.addByPrefix('confirm', 'down confirm', 24, false);
-				case 2:
-					babyArrow.x += Note.swagWidth * 2;
-					babyArrow.animation.addByPrefix('static', 'arrowUP');
-					babyArrow.animation.addByPrefix('pressed', 'up press', 24, false);
-					babyArrow.animation.addByPrefix('confirm', 'up confirm', 24, false);
-				case 3:
-					babyArrow.x += Note.swagWidth * 3;
-					babyArrow.animation.addByPrefix('static', 'arrowRIGHT');
-					babyArrow.animation.addByPrefix('pressed', 'right press', 24, false);
-					babyArrow.animation.addByPrefix('confirm', 'right confirm', 24, false);
-			}
-			babyArrow.updateHitbox();
-			babyArrow.scrollFactor.set();
-
-			babyArrow.y -= 10;
-			babyArrow.alpha = 0;
-			FlxTween.tween(babyArrow, {y: babyArrow.y + 10, alpha: 1}, 1, {ease: FlxEase.circOut, startDelay: 0.5 + (0.2 * i)});
-
-			babyArrow.ID = i;
-
-			if (player == 1)
-			{
-				playerStrums.add(babyArrow);
-			}
-			else
-			{
-				dadStrums.add(babyArrow);
-			}
-
-			babyArrow.playAnim('static');
-			babyArrow.x += 50;
-			babyArrow.x += ((FlxG.width / 2) * player);
-
-			strumLineNotes.add(babyArrow);
-			scriptPack.callScripts("onStrumNoteCreation", [babyArrow]);
-		}
-		scriptPack.callScripts("onPostGenerateStaticArrows", [player]);
-	}
 	override function openSubState(SubState:FlxSubState)
 	{
 		if (paused)
@@ -1022,125 +923,6 @@ class PlayState extends MusicBeatState
 				+ misses, iconRPC);
 			#end
 		}
-
-		if (unspawnNotes[0] != null)
-		{
-			if (unspawnNotes[0].strumTime - Conductor.songPosition < 1500)
-			{
-				var dunceNote:Note = unspawnNotes[0];
-				notes.add(dunceNote);
-				dunceNote.finishedGenerating = true;
-
-				var index:Int = unspawnNotes.indexOf(dunceNote);
-				unspawnNotes.splice(index, 1);
-			}
-		}
-
-		if (generatedMusic)
-		{
-			notes.forEachAlive(function(daNote:Note) {
-				if (daNote.y > FlxG.height)
-				{
-					daNote.active = false;
-					daNote.visible = false;
-				}
-				else
-				{
-					daNote.visible = true;
-					daNote.active = true;
-				}
-
-				var linkedNote = daNote.linkedStrumNote != null ? daNote.linkedStrumNote : strumLine;
-				var strumliney = linkedNote.y;
-
-				if (downscroll)
-					daNote.y = (strumliney - (Conductor.songPosition - daNote.strumTime) * (-0.45 * FlxMath.roundDecimal(SONG.speed * daNote.scrollSpeed, 2)));
-				else
-					daNote.y = (strumliney - (Conductor.songPosition - daNote.strumTime) * (0.45 * FlxMath.roundDecimal(SONG.speed * daNote.scrollSpeed, 2)));
-
-				if (daNote.isSustainNote)
-					daNote.clip(linkedNote);
-
-				if (!daNote.mustPress && daNote.wasGoodHit)
-				{
-					camZooming = true;
-
-					var altAnim:String = "";
-
-					if (SONG.notes[Math.floor(curStep / 16)] != null)
-					{
-						if (SONG.notes[Math.floor(curStep / 16)].altAnim)
-							altAnim = '-alt';
-					}
-
-					//'LEFT', 'DOWN', 'UP', 'RIGHT'
-					var singAnim:String;
-					singAnim = notestuffs[Math.round(Math.abs(daNote.noteData)) % 4];
-					if(dad.nativelyPlayable)
-					{
-						switch(notestuffs[Math.round(Math.abs(daNote.noteData)) % 4])
-						{
-							case 'LEFT':
-								singAnim = 'RIGHT';
-							case 'RIGHT':
-								singAnim = 'LEFT';
-						}
-					}
-					scriptPack.callScripts('onDadHit', [daNote]);
-					scriptPack.callScripts('onNoteHit', [daNote]);
-					dad.playAnim('sing' + singAnim + altAnim, true);
-					dadStrums.forEach(function(sprite:StrumNote) {
-					if (Math.abs(Math.round(Math.abs(daNote.noteData)) % 4) == sprite.ID)
-						{
-							sprite.playAnim('confirm', true);
-
-							sprite.animation.onFinish.add(function(name:String)
-							{
-								sprite.playAnim('static', true);
-							});
-						}
-					});
-
-					dad.holdTimer = 0;
-
-					if (SONG.needsVoices)
-						vocals.volume = 1;
-
-					if (!daNote.isSustainNote)
-					{
-						daNote.kill();
-						notes.remove(daNote, true);
-						daNote.destroy();
-					}
-				}
-
-				if (downscroll ? (daNote.y >= strumliney * 1.5) : (daNote.y < -daNote.height))
-				{
-					if (daNote.isSustainNote && daNote.wasGoodHit)
-					{
-						daNote.kill();
-						notes.remove(daNote, true);
-						daNote.destroy();
-					}
-					else
-					{
-						if (daNote.mustPress && (daNote.tooLate || !daNote.wasGoodHit))
-						{
-							noteMiss(daNote.noteData);
-							health -= 0.075;
-							vocals.volume = 0;
-						}
-
-						if (!daNote.isSustainNote) {
-							daNote.kill();
-							notes.remove(daNote, true);
-							daNote.destroy();
-						}
-					}
-				}
-			});
-		}
-
 		ZoomCam(focusOnDadGlobal);
 
 		if (!inCutscene)
@@ -1198,20 +980,6 @@ class PlayState extends MusicBeatState
 	public function ZoomCam(focusondad:Bool):Void
 	{
 		scriptPack.callScripts("onZoomCam", [focusondad]);
-		var bfplaying:Bool = false;
-		if (focusondad)
-		{
-			notes.forEachAlive(function(daNote:Note)
-			{
-				if (!bfplaying)
-				{
-					if (daNote.mustPress)
-					{
-						bfplaying = true;
-					}
-				}
-			});
-		}
 		if (focusondad)
 		{
 			camFollow.setPosition(dad.getMidpoint().x + 150 + dad.camOffset[0], dad.getMidpoint().y - 100 + dad.camOffset[1]);
@@ -1495,7 +1263,7 @@ class PlayState extends MusicBeatState
 
 			var ignoreList:Array<Int> = [];
 
-			notes.forEachAlive(function(daNote:Note)
+			playerStrums.notes.forEachAlive(function(daNote:Note)
 			{
 				if (daNote.canBeHit && daNote.mustPress && !daNote.tooLate && !daNote.wasGoodHit && !daNote.isSustainNote && daNote.finishedGenerating)
 				{
@@ -1547,9 +1315,7 @@ class PlayState extends MusicBeatState
 				
 				if (!daNote.isSustainNote && daNote.wasGoodHit)
 				{
-					daNote.kill();
-					notes.remove(daNote, true);
-					daNote.destroy();
+					playerStrums.removeNote(daNote);
 				}
 			}
 			else if (!theFunne)
@@ -1561,7 +1327,7 @@ class PlayState extends MusicBeatState
 
 		if ((up || right || down || left) && generatedMusic)
 		{
-			notes.forEachAlive(function(daNote:Note)
+			playerStrums.notes.forEachAlive(function(daNote:Note)
 			{
 				if (daNote.canBeHit && daNote.mustPress && daNote.isSustainNote)
 				{
@@ -1631,7 +1397,7 @@ class PlayState extends MusicBeatState
 		});
 	}
 
-	function noteMiss(direction:Int = 1):Void
+	public function noteMiss(direction:Int = 1):Void
 	{
 		if (!boyfriend.isStunned)
 		{
@@ -1802,12 +1568,8 @@ class PlayState extends MusicBeatState
 
 			if (!note.isSustainNote)
 			{
-				note.kill();
-				notes.remove(note, true);
-				note.destroy();
+				playerStrums.removeNote(note);
 			}
-			else
-				note.clip(note.linkedStrumNote);
 
 			updateAccuracy();
 		}
@@ -1866,7 +1628,7 @@ class PlayState extends MusicBeatState
 		
 		if (generatedMusic)
 		{
-			notes.sort(FlxSort.byY, FlxSort.DESCENDING);
+			for (strumLine in strumLines) strumLine.notes.sort(FlxSort.byY, FlxSort.DESCENDING);
 		}
 
 		if (SONG.notes[Math.floor(curStep / 16)] != null)

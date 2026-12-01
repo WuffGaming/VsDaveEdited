@@ -12,6 +12,9 @@ import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
 import flixel.math.FlxMath;
 import flixel.util.FlxStringUtil;
+
+import note.Note;
+import note.StrumNote;
  /**
  hey you fun commiting people, 
  i don't know about the rest of the mod but since this is basically 99% my code 

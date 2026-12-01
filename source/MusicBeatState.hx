@@ -12,8 +12,8 @@ class MusicBeatState extends FlxTransitionableState
 	private var lastBeat:Float = 0;
 	private var lastStep:Float = 0;
 
-	private var curStep:Int = 0;
-	private var curBeat:Int = 0;
+	public var curStep:Int = 0;
+	public var curBeat:Int = 0;
 	private var controls(get, never):Controls;
 
 	public var globalPack:HScriptPack = new HScriptPack(Assets.readDirectory("assets/global/", ['.hx', '.hxc'], false), true);

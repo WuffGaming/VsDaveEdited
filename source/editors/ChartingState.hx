@@ -21,6 +21,8 @@ import flixel.text.FlxInputText;
 import flixel.ui.FlxSpriteButton;
 import flixel.util.FlxColor;
 
+import note.Note;
+import note.StrumNote;
 
 import openfl.events.Event;
 import openfl.events.IOErrorEvent;
@@ -721,7 +723,7 @@ class ChartingState extends MusicBeatState
 
 			var mustHit:Bool = _song.notes[curSection].mustHitSection;
 
-			var note:Note = new Note(daStrumTime, daNoteInfo % 4, null, false, true, daStyle);
+			var note:Note = new Note(daStrumTime, daNoteInfo % 4, null, false, true, daStyle, new StrumNote(0, 10000));
 			note.sustainLength = daSus;
 			note.setGraphicSize(GRID_SIZE, GRID_SIZE);
 			note.updateHitbox();

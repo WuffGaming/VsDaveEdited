@@ -1,10 +1,12 @@
-package;
+package note;
 
 import flixel.FlxSprite;
 
 class StrumNote extends FlxSprite
 {
 	public var sustainReduce:Bool = true;
+
+	public var noteStyle:String = 'default';
 	
 	public function new(x:Float, y:Float)
 	{

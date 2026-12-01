@@ -1,5 +1,6 @@
 package modding.scripting;
 
+
 import flixel.FlxG;
 import flixel.util.FlxColor;
 
@@ -7,7 +8,9 @@ import insanity.Script;
 import insanity.Config;
 import insanity.Environment;
 import insanity.backend.Interp;
-import modding.DaveInterp;
+
+import note.Note;
+import note.StrumNote;
 
 class HScript extends Script {
     public function new(string:String, name:String = 'hscript', ?environment:Environment) {
@@ -52,8 +55,8 @@ class HScript extends Script {
 		set('Character', Character);
 		set('HealthIcon', HealthIcon);
 		set('Alphabet', Alphabet);
-		set('Note', Note);
-        set('StrumNote', StrumNote);
+		set('Note', note.Note);
+        set('StrumNote', note.StrumNote);
 		set('Settings', options.Flags.Settings);
 
 		set('Assets', modding.HAssets);

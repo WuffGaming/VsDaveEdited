@@ -1,4 +1,4 @@
-package;
+package note;
 
 
 import flixel.FlxG;
@@ -36,7 +36,7 @@ class Note extends FlxSprite
 
 	public var rating:String = "shit";
 
-	public function new(strumTime:Float, noteData:Int, ?prevNote:Note, ?sustainNote:Bool = false, ?musthit:Bool = true, noteStyle:String = "normal") //had to add a new variable to this because FNF dumb
+	public function new(strumTime:Float, noteData:Int, ?prevNote:Note, ?sustainNote:Bool = false, ?musthit:Bool = true, noteStyle:String = "normal", ?linkedStrumNote:StrumNote) //had to add a new variable to this because FNF dumb
 	{
 		super();
 
@@ -49,6 +49,7 @@ class Note extends FlxSprite
 		x += 50;
 		// MAKE SURE ITS DEFINITELY OFF SCREEN?
 		y -= 2000;
+
 		this.strumTime = strumTime + Settings.data.offset;
 
 		if (this.strumTime < 0 )
@@ -56,9 +57,13 @@ class Note extends FlxSprite
 
 		this.noteData = noteData;
 
-		var style:String = 'default';
-		if (PlayState.instance != null)
-			style = musthit ? PlayState.boyfriend.noteStyle : PlayState.dad.noteStyle;
+		this.linkedStrumNote = linkedStrumNote;
+	}
+
+	// this is all crap that has to be done later on FUUCK
+	public function visualShit() {
+		var style:String = linkedStrumNote.noteStyle;
+
 		var dumbasspath:String = 'ui/game/notes/' + style;
 		frames = Paths.getSparrowAtlas(dumbasspath);
 
@@ -100,8 +105,6 @@ class Note extends FlxSprite
 				x += swagWidth * 3;
 				animation.play('redScroll');
 		}
-
-		getPlayStateStrums();
 		
 
 		// trace(prevNote);
@@ -109,7 +112,7 @@ class Note extends FlxSprite
 		// we make sure its downscroll and its a SUSTAIN NOTE (aka a trail, not a note)
 		// and flip it so it doesn't look weird.
 		// THIS DOESN'T FUCKING FLIP THE NOTE, CONTRIBUTERS DON'T JUST COMMENT THIS OUT JESUS
-		if (Settings.data.downscroll && sustainNote) 
+		if (Settings.data.downscroll && isSustainNote) 
 			flipY = true;
 
 		if (isSustainNote && prevNote != null)
@@ -160,8 +163,6 @@ class Note extends FlxSprite
 	{
 		super.update(elapsed);
 
-		getPlayStateStrums();
-
 		if (FlxG.state is PlayState && linkedStrumNote != null) 
 			x = linkedStrumNote.x + (isSustainNote ? width : 0);
 
@@ -198,30 +199,6 @@ class Note extends FlxSprite
 			if (!isSustainNote) {
 				if (alpha <= 0.3)
 					alpha = 1;
-			}
-		}
-	}
-
-	function getPlayStateStrums() {
-		if (FlxG.state is PlayState && linkedStrumNote == null) {
-			if (mustPress) {
-				PlayState.instance.playerStrums.forEach(function(spr:StrumNote) {
-					if (spr.ID == noteID)
-					{
-						x = spr.x;
-						linkedStrumNote = spr;
-					}
-				});
-			}
-			else
-			{
-				PlayState.instance.dadStrums.forEach(function(spr:StrumNote) {
-						if (spr.ID == noteID)
-						{
-							x = spr.x;
-							linkedStrumNote = spr;
-						}
-				});
 			}
 		}
 	}
