@@ -1,58 +1,30 @@
 package;
 
-import flixel.tweens.misc.ColorTween;
-import flixel.math.FlxRandom;
-import openfl.net.FileFilter;
-import openfl.filters.BitmapFilter;
 import Section.SwagSection;
 import Song.SwagSong;
-import flixel.FlxBasic;
 import flixel.FlxCamera;
 import flixel.FlxG;
-import flixel.FlxGame;
 import flixel.FlxObject;
 import flixel.FlxSprite;
-import flixel.FlxState;
 import flixel.FlxSubState;
-import flixel.addons.display.FlxGridOverlay;
-import flixel.addons.effects.FlxTrail;
-import flixel.addons.effects.FlxTrailArea;
-import flixel.addons.effects.chainable.FlxEffectSprite;
-import flixel.addons.effects.chainable.FlxWaveEffect;
 import flixel.addons.transition.FlxTransitionableState;
-import flixel.graphics.atlas.FlxAtlas;
-import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.math.FlxMath;
 import flixel.math.FlxPoint;
-import flixel.math.FlxRect;
 import flixel.sound.FlxSound;
 import flixel.text.FlxText;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.ui.FlxBar;
-import flixel.util.FlxCollision;
 import flixel.util.FlxColor;
 import flixel.util.FlxSort;
-import flixel.util.FlxStringUtil;
 import flixel.util.FlxTimer;
-import haxe.Json;
-import openfl.display.BlendMode;
-import openfl.display.StageQuality;
-import openfl.filters.ShaderFilter;
-import flash.system.System;
+import modding.scripting.HScriptPack;
+import stage.Stage;
+
 #if desktop
 import Discord.DiscordClient;
 #end
-
-import modding.scripting.HScriptPack;
-
-#if sys 
-import sys.io.File;
-import sys.io.Process;
-#end
-
-import stage.Stage;
 
 class PlayState extends MusicBeatState
 {
@@ -158,6 +130,8 @@ class PlayState extends MusicBeatState
 	public static var daPixelZoom:Float = 6;
 
 	public static var theFunne:Bool = true;
+
+	public var botplay:Bool = false;
 
 	public var inCutscene:Bool = false;
 
@@ -1038,113 +1012,70 @@ class PlayState extends MusicBeatState
 
 		if (generatedMusic)
 		{
-			notes.forEachAlive(function(daNote:Note) {
-				if (daNote.y > FlxG.height)
+			if (!inCutscene) {
+				keyShit();
+
+				if(notes.length > 0)
 				{
-					daNote.active = false;
-					daNote.visible = false;
-				}
-				else
-				{
-					daNote.visible = true;
-					daNote.active = true;
-				}
-
-				var linkedNote = daNote.linkedStrumNote != null ? daNote.linkedStrumNote : strumLine;
-				var strumliney = linkedNote.y;
-
-				if (downscroll)
-					daNote.y = (strumliney - (Conductor.songPosition - daNote.strumTime) * (-0.45 * FlxMath.roundDecimal(SONG.speed * daNote.scrollSpeed, 2)));
-				else
-					daNote.y = (strumliney - (Conductor.songPosition - daNote.strumTime) * (0.45 * FlxMath.roundDecimal(SONG.speed * daNote.scrollSpeed, 2)));
-
-				if (daNote.isSustainNote)
-					daNote.clip(linkedNote);
-
-				if (!daNote.mustPress && daNote.wasGoodHit)
-				{
-					camZooming = true;
-
-					var altAnim:String = "";
-
-					if (SONG.notes[Math.floor(curStep / 16)] != null)
+					if(startedCountdown)
 					{
-						if (SONG.notes[Math.floor(curStep / 16)].altAnim)
-							altAnim = '-alt';
-					}
-
-					//'LEFT', 'DOWN', 'UP', 'RIGHT'
-					var singAnim:String;
-					singAnim = notestuffs[Math.round(Math.abs(daNote.noteData)) % 4];
-					if(dad.nativelyPlayable)
-					{
-						switch(notestuffs[Math.round(Math.abs(daNote.noteData)) % 4])
+						var i:Int = 0;
+						while(i < notes.length)
 						{
-							case 'LEFT':
-								singAnim = 'RIGHT';
-							case 'RIGHT':
-								singAnim = 'LEFT';
-						}
-					}
-					scriptPack.callScripts('onDadHit', [daNote]);
-					scriptPack.callScripts('onNoteHit', [daNote]);
-					dad.playAnim('sing' + singAnim + altAnim, true);
-					dadStrums.forEach(function(sprite:StrumNote) {
-					if (Math.abs(Math.round(Math.abs(daNote.noteData)) % 4) == sprite.ID)
-						{
-							sprite.playAnim('confirm', true);
+							var daNote:Note = notes.members[i];
+							if(daNote == null) continue;
 
-							sprite.animation.onFinish.add(function(name:String)
+							var strumGroup:FlxTypedGroup<StrumNote> = playerStrums;
+							if(!daNote.mustPress) strumGroup = dadStrums;
+
+							var strum:StrumNote = strumGroup.members[daNote.noteData];
+							daNote.linkedStrumNote = strum;
+							var strumliney = daNote.linkedStrumNote.y;
+
+
+							if (downscroll)
+								daNote.y = (strumliney - (Conductor.songPosition - daNote.strumTime) * (-0.45 * FlxMath.roundDecimal(SONG.speed * daNote.scrollSpeed, 2)));
+							else
+								daNote.y = (strumliney - (Conductor.songPosition - daNote.strumTime) * (0.45 * FlxMath.roundDecimal(SONG.speed * daNote.scrollSpeed, 2)));
+
+							if(daNote.mustPress)
 							{
-								sprite.playAnim('static', true);
-							});
+								if(daNote.canBeHit && botplay && (daNote.isSustainNote || daNote.strumTime <= Conductor.songPosition))
+									goodNoteHit(daNote);
+							}
+							else if (daNote.wasGoodHit)
+								dadNoteHit(daNote);
+
+							if(daNote.isSustainNote && strum.sustainReduce) daNote.clip(daNote.linkedStrumNote);
+
+							// Kill extremely late notes and cause misses
+							if (downscroll ? (daNote.y >= strumliney * 1.5) : (daNote.y < -daNote.height))
+							{
+								if (daNote.mustPress && !endingSong && (daNote.tooLate || !daNote.wasGoodHit))
+									noteMiss(daNote.noteData);
+
+								daNote.active = daNote.visible = false;
+								daNote.kill();
+								notes.remove(daNote, true);
+								daNote.destroy();
+							}
+							if(daNote.exists) i++;
 						}
-					});
-
-					dad.holdTimer = 0;
-
-					if (SONG.needsVoices)
-						vocals.volume = 1;
-
-					if (!daNote.isSustainNote)
-					{
-						daNote.kill();
-						notes.remove(daNote, true);
-						daNote.destroy();
-					}
-				}
-
-				if (downscroll ? (daNote.y >= strumliney * 1.5) : (daNote.y < -daNote.height))
-				{
-					if (daNote.isSustainNote && daNote.wasGoodHit)
-					{
-						daNote.kill();
-						notes.remove(daNote, true);
-						daNote.destroy();
 					}
 					else
 					{
-						if (daNote.mustPress && (daNote.tooLate || !daNote.wasGoodHit))
+						notes.forEachAlive(function(daNote:Note)
 						{
-							noteMiss(daNote.noteData);
-							health -= 0.075;
-							vocals.volume = 0;
-						}
-
-						if (!daNote.isSustainNote) {
-							daNote.kill();
-							notes.remove(daNote, true);
-							daNote.destroy();
-						}
+							daNote.canBeHit = false;
+							daNote.wasGoodHit = false;
+						});
 					}
 				}
-			});
+			}
 		}
-
 		ZoomCam(focusOnDadGlobal);
 
-		if (!inCutscene)
-			keyShit();
+		
 
 		#if debug
 		if (FlxG.keys.justPressed.ONE)
@@ -1747,6 +1678,59 @@ class PlayState extends MusicBeatState
 		else if (!theFunne)
 		{
 			badNoteCheck(note);
+		}
+	}
+
+	function dadNoteHit(daNote:Note):Void
+	{
+		camZooming = true;
+
+		var altAnim:String = "";
+
+		if (SONG.notes[Math.floor(curStep / 16)] != null)
+		{
+			if (SONG.notes[Math.floor(curStep / 16)].altAnim)
+				altAnim = '-alt';
+		}
+
+		//'LEFT', 'DOWN', 'UP', 'RIGHT'
+		var singAnim:String;
+		singAnim = notestuffs[Math.round(Math.abs(daNote.noteData)) % 4];
+		if(dad.nativelyPlayable)
+		{
+			switch(notestuffs[Math.round(Math.abs(daNote.noteData)) % 4])
+			{
+				case 'LEFT':
+					singAnim = 'RIGHT';
+				case 'RIGHT':
+					singAnim = 'LEFT';
+			}
+		}
+		scriptPack.callScripts('onDadHit', [daNote]);
+		scriptPack.callScripts('onNoteHit', [daNote]);
+		dad.playAnim('sing' + singAnim + altAnim, true);
+		dadStrums.forEach(function(sprite:StrumNote) {
+		if (Math.abs(Math.round(Math.abs(daNote.noteData)) % 4) == sprite.ID)
+			{
+				sprite.playAnim('confirm', true);
+
+				sprite.animation.onFinish.add(function(name:String)
+				{
+					sprite.playAnim('static', true);
+				});
+			}
+		});
+
+		dad.holdTimer = 0;
+
+		if (SONG.needsVoices)
+			vocals.volume = 1;
+
+		if (!daNote.isSustainNote)
+		{
+			daNote.kill();
+			notes.remove(daNote, true);
+			daNote.destroy();
 		}
 	}
 

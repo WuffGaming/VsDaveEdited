@@ -208,7 +208,6 @@ class Note extends FlxSprite
 				PlayState.instance.playerStrums.forEach(function(spr:StrumNote) {
 					if (spr.ID == noteID)
 					{
-						x = spr.x;
 						linkedStrumNote = spr;
 					}
 				});
@@ -218,7 +217,6 @@ class Note extends FlxSprite
 				PlayState.instance.dadStrums.forEach(function(spr:StrumNote) {
 						if (spr.ID == noteID)
 						{
-							x = spr.x;
 							linkedStrumNote = spr;
 						}
 				});
