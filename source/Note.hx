@@ -149,9 +149,8 @@ class Note extends FlxSprite
 						prevNote.animation.play('redhold');
 				}
 
-				prevNote.scale.y *= Conductor.stepCrochet / 100 * 1.8 * PlayState.SONG.speed;
+				prevNote.scale.y *= Conductor.stepCrochet / 100 * 1.5 * PlayState.SONG.speed;
 				prevNote.updateHitbox();
-				// prevNote.setGraphicSize();
 			}
 		}
 	}
@@ -227,7 +226,12 @@ class Note extends FlxSprite
 	// i took this all from nightmarevision
 	public function clip(strum:StrumNote)
 	{
-		if (strum.sustainReduce && wasGoodHit && Conductor.songPosition >= strumTime)
+		//organizational crap
+		var canBeClipped = (!mustPress || (wasGoodHit || (prevNote.wasGoodHit && !canBeHit)));
+		var fuckYou = Conductor.songPosition >= strumTime;
+
+		// fuck off
+		if (strum.sustainReduce && fuckYou && canBeClipped)
 		{
 			final x:Float = (x - strum.x - (strum.width - width) * .5), y:Float = (y - strum.y - strum.height * .5);
 			final mag:Float = Math.sqrt(x * x + y * y);
