@@ -3,6 +3,7 @@ package;
 
 import flixel.FlxG;
 import flixel.FlxSprite;
+import flixel.math.FlxMath;
 import flixel.math.FlxRect;
 
 class Note extends FlxSprite
@@ -148,8 +149,12 @@ class Note extends FlxSprite
 					case 3:
 						prevNote.animation.play('redhold');
 				}
-
-				prevNote.scale.y *= Conductor.stepCrochet / 100 * 1.5 * PlayState.SONG.speed;
+				//i took this from a random funkincrew commit from 2021 LOL
+				var scroll = FlxMath.roundDecimal(PlayState.SONG.speed * scrollSpeed, 2);
+				var scaleThing:Float = Math.round((Conductor.stepCrochet) * (0.45 * scroll));
+				if (antialiasing)
+					scaleThing *= 1.0 + (1.0 / prevNote.frameHeight);
+				prevNote.scale.y = scaleThing / prevNote.frameHeight;
 				prevNote.updateHitbox();
 			}
 		}
