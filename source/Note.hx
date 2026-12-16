@@ -187,7 +187,7 @@ class Note extends FlxSprite
 		{
 			canBeHit = false;
 
-			if (strumTime <= Conductor.songPosition)
+			if (!wasGoodHit && strumTime <= Conductor.songPosition)
 				wasGoodHit = true;
 		}
 
@@ -232,11 +232,11 @@ class Note extends FlxSprite
 	public function clip(strum:StrumNote)
 	{
 		//organizational crap
-		var canBeClipped = (!mustPress || (wasGoodHit || (prevNote.wasGoodHit && !canBeHit)));
-		var fuckYou = Conductor.songPosition >= strumTime;
+		var strumMid = strum.y + strum.height / 2;
+		var canFuckingClipAlready = PlayState.downscroll ? this.y >= strumMid : this.y <= strumMid;
 
 		// fuck off
-		if (strum.sustainReduce && fuckYou && canBeClipped)
+		if (strum.sustainReduce && canFuckingClipAlready && wasGoodHit)
 		{
 			final x:Float = (x - strum.x - (strum.width - width) * .5), y:Float = (y - strum.y - strum.height * .5);
 			final mag:Float = Math.sqrt(x * x + y * y);
