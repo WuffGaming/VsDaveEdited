@@ -187,8 +187,11 @@ class Note extends FlxSprite
 		{
 			canBeHit = false;
 
-			if (!wasGoodHit && strumTime <= Conductor.songPosition)
-				wasGoodHit = true;
+			if (!wasGoodHit && !isSustainNote ? strumTime <= Conductor.songPosition : (strumTime > Conductor.songPosition - Conductor.safeZoneOffset))
+			{
+				if(!isSustainNote || prevNote.wasGoodHit)
+					wasGoodHit = true;
+			}
 		}
 
 		if (tooLate)
@@ -196,13 +199,6 @@ class Note extends FlxSprite
 			if (alpha > 0.3)
 				alpha = 0.3;
 			
-		}
-		else
-		{
-			if (!isSustainNote) {
-				if (alpha <= 0.3)
-					alpha = 1;
-			}
 		}
 	}
 
