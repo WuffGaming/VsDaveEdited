@@ -1032,6 +1032,14 @@ class PlayState extends MusicBeatState
 								daNote.y = (strumliney - (Conductor.songPosition - daNote.strumTime) * (-0.45 * FlxMath.roundDecimal(SONG.speed * daNote.scrollSpeed, 2)));
 							else
 								daNote.y = (strumliney - (Conductor.songPosition - daNote.strumTime) * (0.45 * FlxMath.roundDecimal(SONG.speed * daNote.scrollSpeed, 2)));
+							
+							if (downscroll) {
+								if (daNote.isSustainNote)
+								{
+									if (daNote.animation.curAnim.name.endsWith("end") && daNote.prevNote != null)
+										daNote.y += daNote.prevNote.height / 2;
+								}
+							}
 
 							if(daNote.mustPress)
 							{
@@ -1042,7 +1050,7 @@ class PlayState extends MusicBeatState
 								dadNoteHit(daNote);
 
 							// Kill extremely late notes and cause misses
-							if (downscroll ? (daNote.y >= strumliney * 1.5) : (daNote.y < -daNote.height))
+							if (downscroll ? daNote.y > FlxG.height : daNote.y < -daNote.height)
 							{
 								if (daNote.mustPress && !endingSong && (daNote.tooLate || !daNote.wasGoodHit))
 									noteMiss(daNote.noteData);

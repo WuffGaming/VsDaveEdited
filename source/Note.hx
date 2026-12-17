@@ -22,7 +22,6 @@ class Note extends FlxSprite
 	public var sustainLength:Float = 0;
 	public var isSustainNote:Bool = false;
 
-
 	public var noteScore:Float = 1;
 
 	public static var swagWidth:Float = 160 * 0.7;
@@ -228,20 +227,23 @@ class Note extends FlxSprite
 	public function clip(strum:StrumNote)
 	{
 		//organizational crap
-		var strumMid = strum.y + strum.height / 2;
-		var canFuckingClipAlready = PlayState.downscroll ? this.y >= strumMid : this.y <= strumMid;
+		var strumMid = strum.y + Note.swagWidth / 2;
+		var canFuckingClipAlready = PlayState.downscroll ? y - offset.y * scale.y + height >= strumMid : y + offset.y <= strumMid;
 
 		// fuck off
 		if (strum.sustainReduce && canFuckingClipAlready && wasGoodHit)
 		{
-			final x:Float = (x - strum.x - (strum.width - width) * .5), y:Float = (y - strum.y - strum.height * .5);
-			final mag:Float = Math.sqrt(x * x + y * y);
-			
 			var swagRect:FlxRect = getRect();
-			
-			swagRect.y = (mag / scale.y);
-			swagRect.height -= swagRect.y;
-			
+
+			if (PlayState.downscroll) {
+				swagRect.height = (strumMid - y) / scale.y;
+				swagRect.y = frameHeight - swagRect.height;
+			}
+			else {
+				swagRect.y = (strumMid - y) / scale.y;
+				swagRect.height -= swagRect.y;
+			}
+
 			clipRect = swagRect;
 		}
 	}
