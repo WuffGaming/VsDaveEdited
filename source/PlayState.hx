@@ -578,7 +578,6 @@ class PlayState extends MusicBeatState
 		// this handles note creation crap and stuff lol
 		for (section in noteData)
 		{
-
 			for (songNotes in section.sectionNotes)
 			{
 				var daStrumTime:Float = songNotes[0];

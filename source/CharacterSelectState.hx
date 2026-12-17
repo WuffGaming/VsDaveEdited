@@ -25,13 +25,15 @@ class CharacterInSelect
 	public var noteMs:Array<Array<Float>>;
 	public var polishedNames:Array<String>;
 	public var noteSkin:Array<String>;
+	public var offsets:Array<Array<Float>>;
 
-	public function new(names:Array<String>, noteMs:Array<Array<Float>>, polishedNames:Array<String>, noteSkin:Array<String>)
+	public function new(names:Array<String>, noteMs:Array<Array<Float>>, polishedNames:Array<String>, noteSkin:Array<String>, offsets:Array<Array<Float>>)
 	{
 		this.names = names;
 		this.noteMs = noteMs;
 		this.polishedNames = polishedNames;
 		this.noteSkin = noteSkin;
+		this.offsets = offsets;
 	}
 }
 
@@ -338,15 +340,17 @@ class CharacterSelectState extends MusicBeatState
 			var displayNames:Array<String> = [];
 			var noteMses:Array<Array<Float>> = [];
 			var noteSkins:Array<String> = [];
+			var offsets:Array<Array<Float>> = [];
 
 			for (char in group.characters) {
 				char.name == null ? names.push('bf') : names.push(char.name);
 				char.displayName == null ? displayNames.push('Boyfriend') : displayNames.push(char.displayName);
 				char.noteMs == null ? noteMses.push([1, 1, 1, 1]) : noteMses.push(char.noteMs);
 				char.noteSkin == null ? noteSkins.push('default') : noteSkins.push(char.noteSkin);
+				char.offsets == null ? offsets.push([0, 0]) : offsets.push(char.offsets);
 			}
 
-			characters.push(new CharacterInSelect(names, noteMses, displayNames, noteSkins));
+			characters.push(new CharacterInSelect(names, noteMses, displayNames, noteSkins, offsets));
 		}
 	}
 	
@@ -364,4 +368,6 @@ typedef SelectCharacter = {
 	var noteSkin:String;
 
 	var noteMs:Array<Float>;
+
+	var offsets:Array<Float>;
 }
