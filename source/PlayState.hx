@@ -1709,7 +1709,9 @@ class PlayState extends MusicBeatState
 		}
 		scriptPack.callScripts('onDadHit', [daNote]);
 		scriptPack.callScripts('onNoteHit', [daNote]);
-		dad.playAnim('sing' + singAnim + altAnim, true);
+		dad.singTimer = 2;
+		if (dad.useVSliceSustains && !daNote.isSustainNote || !dad.useVSliceSustains) 
+			dad.playAnim('sing' + singAnim + altAnim, true);
 		dadStrums.forEach(function(sprite:StrumNote) {
 		if (Math.abs(Math.round(Math.abs(daNote.noteData)) % 4) == sprite.ID)
 			{
@@ -1772,7 +1774,9 @@ class PlayState extends MusicBeatState
 						fuckingDumbassBullshitFuckYou = 'LEFT';
 				}
 			}
-			boyfriend.playAnim('sing' + fuckingDumbassBullshitFuckYou, true);
+			boyfriend.singTimer = 2;
+			if (boyfriend.useVSliceSustains && !note.isSustainNote || !boyfriend.useVSliceSustains) 
+				boyfriend.playAnim('sing' + fuckingDumbassBullshitFuckYou, true);
 
 			playerStrums.forEach(function(spr:StrumNote)
 			{
@@ -1825,6 +1829,15 @@ class PlayState extends MusicBeatState
 			FlxG.sound.music.length
 			- Conductor.songPosition);
 		#end
+
+		// cool dancing crap is right here
+		for (char in [dad, boyfriend, gf]) {
+			if(curStep % char.dancingBeat == 0)
+				if (!char.animation.curAnim.name.startsWith("sing") && char.canDance && char.animation.curAnim != null && char.animation.curAnim.looped == false)
+					char.dance();
+		}
+
+
 		scriptPack.callScripts("postStepHit", [curStep]);
 	}
 
@@ -1863,11 +1876,6 @@ class PlayState extends MusicBeatState
 			}
 		}
 
-		if (dad.animation.finished && dad.holdTimer <= 0 && curBeat % dad.dancingBeat == 0)
-		{
-			dad.dance();
-		}
-
 		if (camZooming && FlxG.camera.zoom < 1.35 && curBeat % camDanceBeat == 0)
 		{
 			FlxG.camera.zoom += 0.015;
@@ -1887,10 +1895,6 @@ class PlayState extends MusicBeatState
 			iconP2.updateHitbox();
 		}
 
-		if (curBeat % gf.dancingBeat == 0)
-		{
-			gf.dance();
-		}
 		// hi im taking icon code from gapple:e
 		if (curBeat % iconDanceBeat == 0)
 		{
@@ -1910,11 +1914,6 @@ class PlayState extends MusicBeatState
 			}
 		}
 
-
-		// bf dancing crap is right here
-		if(curBeat % boyfriend.dancingBeat == 0)
-			if (!boyfriend.animation.curAnim.name.startsWith("sing") && boyfriend.canDance && boyfriend.animation.curAnim != null)
-				boyfriend.dance();
 		scriptPack.callScripts("postBeatHit", [curBeat]);
 	}
 

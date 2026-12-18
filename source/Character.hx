@@ -24,6 +24,7 @@ class Character extends FlxAnimate
 	public var dancePos:Int = 0;
 	public var dancingBeat:Int = 2;
 	public var holdTimer:Float = 0;
+	public var singTimer:Float = 0;
 	public var nativelyPlayable:Bool = false;
 	public var useVSliceSustains = false;
 
@@ -67,6 +68,8 @@ class Character extends FlxAnimate
 		danceSequence = data.danceSequence == null ? ['idle'] : data.danceSequence;
 
 		dancingBeat = data.dancingBeat == null ? 2 : data.dancingBeat;
+
+		dancingBeat *= 4; // beats are probably easier to calculate than steps but if someone really wants dance every beat they can just put 0.25
 
 		antialiasing = data.antialiasing == null ? true : data.antialiasing;
 
@@ -165,33 +168,23 @@ class Character extends FlxAnimate
 			super.update(elapsed);
 			return;
 		}
-		super.update(elapsed);
+		
 		if (canMove) {
-			if (!isPlayer)
+			if (singTimer > 0)
+				singTimer -= 0.05;
+			
+			if (animation.curAnim.name.startsWith('sing'))
 			{
-				if (animation.curAnim.name.startsWith('sing'))
-				{
-					holdTimer += elapsed;
-				}
-
-				var stepWait:Float = 4;
-				if (holdTimer >= Conductor.stepCrochet * stepWait * 0.001)
-				{
-					dance();
-					holdTimer = 0;
-				}
+				holdTimer += elapsed;
 			}
-			else {
-				if (animation.curAnim.name.startsWith('sing'))
-				{
-					holdTimer += elapsed;
-				}
-				else
-					holdTimer = 0;
 
-				if (animation.curAnim.name.endsWith('miss') && animation.curAnim.finished)
-				{
+			var stepWait:Float = 4;
+			if (holdTimer >= Conductor.stepCrochet * stepWait * 0.001)
+			{
+
+				if (singTimer <= 0) {
 					dance();
+					holdTimer = 0;
 				}
 			}
 
@@ -200,6 +193,7 @@ class Character extends FlxAnimate
 				playAnim('deathLoop');
 			}
 		}
+		super.update(elapsed);
 	}
 
 	/**

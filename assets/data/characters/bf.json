@@ -6,6 +6,7 @@
   "antialiasing": true,
   "icon": "bf",
   "nativelyPlayable": true,
+  "vsliceHold": true,
   "flipX": true,
   "animations": [
     {
