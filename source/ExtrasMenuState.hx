@@ -36,9 +36,6 @@ class ExtrasMenuState extends MusicBeatState
 
 	public static var finishedFunnyMove:Bool = false;
 
-	public static var kadeEngineVer:String = "DAVE";
-	public static var gameVer:String = "0.2.7.1";
-
 	var magenta:FlxSprite;
 	var camFollow:FlxObject;
 
@@ -110,7 +107,7 @@ class ExtrasMenuState extends MusicBeatState
 
 		firstStart = false;
 
-		var versionShit:FlxText = new FlxText(5, FlxG.height - 18, 0, gameVer + " FNF - " + MainMenuState.daRealEngineVer + " Engine", 12);
+		var versionShit:FlxText = new FlxText(5, FlxG.height - 18, 0, "FNF - " + Main.ENGINE_NAME + ' ' + Main.ENGINE_VERSION, 12);
 		versionShit.scrollFactor.set();
 		versionShit.setFormat("VCR OSD Mono", 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		add(versionShit);

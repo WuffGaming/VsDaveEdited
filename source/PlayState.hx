@@ -332,9 +332,8 @@ class PlayState extends MusicBeatState
 		add(healthBar);
 
 		
-		var engineName:String = 'Dav:E';
 		kadeEngineWatermark = new FlxText(4, healthBarBG.y + 50, 0,
-		SONG.song + " " + (storyDifficulty == 2 ? "Hard" : storyDifficulty == 1 ? "Normal" : "Easy") + " - " + engineName + " Engine (KE 1.2)", 16);
+		SONG.song + " " + (storyDifficulty == 2 ? "Hard" : storyDifficulty == 1 ? "Normal" : "Easy") + " - " + Main.ENGINE_NAME + ' ' + Main.ENGINE_VERSION, 16);
 		kadeEngineWatermark.setFormat(Paths.font("comic.ttf"), 16, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		kadeEngineWatermark.scrollFactor.set();
 		kadeEngineWatermark.borderSize = 1.25;

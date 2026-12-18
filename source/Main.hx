@@ -25,6 +25,11 @@ class Main extends Sprite
 		startFullscreen: false // if the game should start at fullscreen mode
 	};
 
+	// Engine Identifier Crap
+	public static final ENGINE_NAME = "Dav:E Engine";
+
+	public static final ENGINE_VERSION = "0.1.0";
+
 	// You can pretty much ignore everything from here on - your code should go in your states.
 
 	public static function main():Void
