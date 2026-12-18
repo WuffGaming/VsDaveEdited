@@ -1037,8 +1037,12 @@ class PlayState extends MusicBeatState
 								{
 									if (daNote.animation.curAnim.name.endsWith("end") && daNote.prevNote != null)
 										daNote.y += daNote.prevNote.height / 2;
+									daNote.y += daNote.frameHeight / 2;
 								}
 							}
+							else if (daNote.isSustainNote)
+								daNote.y -= daNote.frameHeight / 1.5;
+								
 
 							if(daNote.mustPress)
 							{
@@ -1774,7 +1778,7 @@ class PlayState extends MusicBeatState
 				}
 			}
 			boyfriend.singTimer = 2;
-			if (boyfriend.useVSliceSustains && !note.isSustainNote || !boyfriend.useVSliceSustains) 
+			if (boyfriend.useVSliceSustains && !note.isSustainNote || !boyfriend.useVSliceSustains || boyfriend.animation.curAnim.name != 'sing' + fuckingDumbassBullshitFuckYou) 
 				boyfriend.playAnim('sing' + fuckingDumbassBullshitFuckYou, true);
 
 			playerStrums.forEach(function(spr:StrumNote)
@@ -1863,7 +1867,7 @@ class PlayState extends MusicBeatState
 		
 		if (generatedMusic)
 		{
-			notes.sort(FlxSort.byY, FlxSort.DESCENDING);
+			notes.sort(FlxSort.byY, downscroll ? FlxSort.ASCENDING : FlxSort.DESCENDING);
 		}
 
 		if (SONG.notes[Math.floor(curStep / 16)] != null)
