@@ -25,7 +25,7 @@ import openfl.Assets;
 #if desktop
 import Discord.DiscordClient;
 #end
-
+import objects.Alphabet;
 import modding.PolymodHandler;
 
 class TitleState extends MusicBeatState

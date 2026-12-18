@@ -1,5 +1,5 @@
 package;
-import stage.Stage;
+import objects.Stage;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
@@ -18,6 +18,10 @@ import flixel.util.FlxStringUtil;
  i do not give you guys permission to grab this specific code and re-use it in your own mods without asking me first.
  the secondary dev, ben
 */
+
+import objects.Character;
+import objects.HealthIcon;
+import objects.note.StrumNote;
 
 class CharacterInSelect
 {
@@ -155,7 +159,7 @@ class CharacterSelectState extends MusicBeatState
 			babyArrow.antialiasing = true;
 			babyArrow.setGraphicSize(Std.int(babyArrow.width * 0.7));
 
-			babyArrow.x += Note.swagWidth * i;
+			babyArrow.x += objects.note.Note.swagWidth * i;
 			switch (Math.abs(i))
 			{
 				case 0:

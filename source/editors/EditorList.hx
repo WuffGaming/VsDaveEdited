@@ -9,6 +9,8 @@ import flixel.text.FlxText;
 import Discord.DiscordClient;
 #end
 
+import objects.Alphabet;
+
 // copied from options menu lalalala
 class EditorList extends MusicBeatState
 {

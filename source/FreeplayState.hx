@@ -16,6 +16,9 @@ import flixel.util.FlxStringUtil;
 import Discord.DiscordClient;
 #end
 
+import objects.Alphabet;
+import objects.HealthIcon;
+
 class FreeplayState extends MusicBeatState
 {
 	var songs:Array<SongMetadata> = [];

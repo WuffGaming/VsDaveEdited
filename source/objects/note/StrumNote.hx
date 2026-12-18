@@ -1,4 +1,4 @@
-package;
+package objects.note;
 
 import flixel.FlxSprite;
 

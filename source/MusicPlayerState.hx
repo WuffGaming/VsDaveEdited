@@ -20,6 +20,8 @@ import Discord.DiscordClient;
 #end
 using StringTools;
 
+import objects.HealthIcon;
+import objects.Alphabet;
 
 //a lot of this code is copied from freeplay lol
 

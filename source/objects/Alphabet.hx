@@ -1,4 +1,4 @@
-package;
+package objects;
 
 import cpp.Lib;
 import flixel.FlxG;

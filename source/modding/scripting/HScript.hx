@@ -50,11 +50,11 @@ class HScript extends Script {
 		set('CoolUtil', CoolUtil);
 		set('Paths', Paths);
 		set('Conductor', Conductor);
-		set('Character', Character);
-		set('HealthIcon', HealthIcon);
-		set('Alphabet', Alphabet);
-		set('Note', Note);
-        set('StrumNote', StrumNote);
+		set('Character', objects.Character);
+		set('HealthIcon', objects.HealthIcon);
+		set('Alphabet', objects.Alphabet);
+		set('Note', objects.note.Note);
+        set('StrumNote', objects.note.StrumNote);
 		set('Settings', options.Flags.Settings);
 
 		set('Assets', modding.HAssets);

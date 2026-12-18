@@ -29,6 +29,8 @@ import openfl.net.FileReference;
 import Conductor.BPMChangeEvent;
 import Section.SwagSection;
 import Song;
+import objects.note.Note;
+import objects.HealthIcon;
 
 class ChartingState extends MusicBeatState
 {

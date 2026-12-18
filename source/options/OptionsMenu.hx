@@ -18,6 +18,7 @@ import Discord.DiscordClient;
 #end
 
 import options.Options;
+import objects.Alphabet;
 
 class OptionsMenu extends MusicBeatState
 {

@@ -1,4 +1,4 @@
-package stage;
+package objects;
 
 import modding.scripting.HScriptPack;
 import flixel.FlxSprite;
@@ -6,8 +6,6 @@ import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.FlxG;
 import flixel.util.FlxColor;
 import flixel.group.FlxGroup;
-
-
 
 class Stage extends FlxGroup {
     public var propNames:Map<String, Dynamic> = new Map<String, Dynamic>();

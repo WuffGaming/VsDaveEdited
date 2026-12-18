@@ -20,7 +20,13 @@ import flixel.util.FlxColor;
 import flixel.util.FlxSort;
 import flixel.util.FlxTimer;
 import modding.scripting.HScriptPack;
-import stage.Stage;
+
+import objects.note.Note;
+import objects.note.StrumNote;
+import objects.Character;
+import objects.HealthIcon;
+import objects.Alphabet;
+import objects.Stage;
 
 #if desktop
 import Discord.DiscordClient;

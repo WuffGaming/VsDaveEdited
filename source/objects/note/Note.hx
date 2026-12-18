@@ -1,10 +1,12 @@
-package;
+package objects.note;
 
 
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.math.FlxMath;
 import flixel.math.FlxRect;
+import objects.note.StrumNote;
+import PlayState;
 
 class Note extends FlxSprite
 {

@@ -11,6 +11,7 @@ import flixel.util.FlxColor;
 
 import flixel.ui.FlxButton;
 import flixel.text.FlxInputText;
+import objects.Character;
 
 class CharacterEditor extends MusicBeatState
 {
