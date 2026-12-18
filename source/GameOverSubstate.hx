@@ -23,11 +23,11 @@ class GameOverSubstate extends MusicBeatSubstate
 
 		bf = new Character(x, y, char);
 		bf.canDance = false;
+		bf.canSing = false;
 		bf.isDead = true;
-
 		add(bf);
 
-		camFollow = new FlxObject(bf.getGraphicMidpoint().x, bf.getGraphicMidpoint().y, 1, 1);
+		camFollow = new FlxObject(bf.getGraphicMidpoint().x + bf.camOffset[0], bf.getGraphicMidpoint().y + bf.camOffset[1], 1, 1);
 		add(camFollow);
 
 		FlxG.sound.play(Paths.sound('fnf_loss_sfx' + stageSuffix));
