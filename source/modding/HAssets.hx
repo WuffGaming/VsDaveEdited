@@ -6,9 +6,6 @@ import openfl.utils.AssetType;
 import openfl.utils.Future;
 import openfl.utils.ByteArray;
 import openfl.utils.IAssetCache;
-import polymod.fs.PolymodFileSystem;
-import polymod.backends.PolymodAssets;
-import polymod.backends.PolymodAssetLibrary;
 
 /**
  * Controlled Assets Class for HScript

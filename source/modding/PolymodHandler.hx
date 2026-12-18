@@ -1,7 +1,7 @@
 package modding;
 
 import polymod.fs.ZipFileSystem;
-import polymod.backends.PolymodAssets.PolymodAssetType;
+import polymod.PolymodAssets.PolymodAssetType;
 import polymod.format.ParseRules.TextFileFormat;
 import polymod.Polymod;
 import modding.PolymodErrorHandler;
