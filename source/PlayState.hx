@@ -23,6 +23,7 @@ import modding.scripting.HScriptPack;
 
 import objects.note.Note;
 import objects.note.StrumNote;
+import objects.CharacterGroup;
 import objects.Character;
 import objects.HealthIcon;
 import objects.Alphabet;
@@ -61,9 +62,21 @@ class PlayState extends MusicBeatState
 
 	public var vocals:FlxSound;
 
-	public static var dad:Character;
-	public static var gf:Character;
-	public static var boyfriend:Character;
+	public static var dadGroup:CharacterGroup;
+	public static var gfGroup:CharacterGroup;
+	public static var bfGroup:CharacterGroup;
+
+	public static var dad(get, set):Character;
+	public static function get_dad():Character return dadGroup.curCharacter;
+	public static function set_dad(char:Character):Character return dadGroup.curCharacter = char;
+
+	public static var gf(get, set):Character;
+	public static function get_gf():Character return gfGroup.curCharacter;
+	public static function set_gf(char:Character):Character return gfGroup.curCharacter = char;
+
+	public static var boyfriend(get, set):Character;
+	public static function get_boyfriend():Character return bfGroup.curCharacter;
+	public static function set_boyfriend(char:Character):Character return bfGroup.curCharacter = char;
 
 	public static var instance:PlayState = null; // Current PlayState, allows other objects to access certain values.
 
@@ -249,36 +262,39 @@ class PlayState extends MusicBeatState
 			gfVersion = SONG.gf;
 		}
 
-		gf = new Character(400, 130, gfVersion);
-		gf.scrollFactor.set(0.95, 0.95);
-		gf.x += gf.gameOffset[0];
-		gf.y += gf.gameOffset[1];
+		gfGroup = new CharacterGroup(new Character(400, 130, gfVersion));
+		gfGroup.members[0].scrollFactor.set(0.95, 0.95);
+		gfGroup.members[0].x += gfGroup.members[0].gameOffset[0];
+		gfGroup.members[0].y += gfGroup.members[0].gameOffset[1];
 
-		dad = new Character(100, 100, SONG.player2);
+		dadGroup = new CharacterGroup(new Character(100, 100, SONG.player2));
 
-		dad.x += dad.gameOffset[0];
-		dad.y += dad.gameOffset[1];
+		dadGroup.members[0].x += dadGroup.members[0].gameOffset[0];
+		dadGroup.members[0].y += dadGroup.members[0].gameOffset[1];
 		
 
-		var camPos:FlxPoint = new FlxPoint(dad.getGraphicMidpoint().x + dad.camOffset[0], dad.getGraphicMidpoint().y + dad.camOffset[1]);
+		var camPos:FlxPoint = new FlxPoint(dadGroup.members[0].getGraphicMidpoint().x + dadGroup.members[0].camOffset[0], dadGroup.members[0].getGraphicMidpoint().y + dadGroup.members[0].camOffset[1]);
+
+		
 
 		if (formoverride == "none" || formoverride == "bf")
 		{
-			boyfriend = new Character(770, 450, SONG.player1, true);
+			bfGroup = new CharacterGroup(new Character(770, 450, SONG.player1, true));
 		}
 		else
 		{
-			boyfriend = new Character(770, 450, formoverride, true);
+			bfGroup = new CharacterGroup(new Character(770, 450, formoverride, true));
 		}
 
-		boyfriend.x += boyfriend.gameOffset[0];
-		boyfriend.y += boyfriend.gameOffset[1];
+		bfGroup.members[0].x += bfGroup.members[0].gameOffset[0];
+		bfGroup.members[0].y += bfGroup.members[0].gameOffset[1];
 
-		boyfriendOldIcon = boyfriend.altIcon;
+		boyfriendOldIcon = bfGroup.members[0].altIcon;
 
-		for (char in [gf, dad,boyfriend]) {
-			add(char);
-			hookToChar(char.curCharacter, char);
+		for (group in [gfGroup, dadGroup, bfGroup]) {
+			add(group);
+			for (char in group.members)
+				hookToChar(char.curCharacter, char);
 		}
 		scriptPack.callScripts("create");
 
@@ -352,8 +368,8 @@ class PlayState extends MusicBeatState
 		add(scoreTxt);
 
 		// add icons because i felt like it
-		iconP1 = new HealthIcon(boyfriend.icon, true);
-		iconP2 = new HealthIcon(dad.icon, false);
+		iconP1 = new HealthIcon(bfGroup.members[0].icon, true);
+		iconP2 = new HealthIcon(dadGroup.members[0].icon, false);
 
 		add(iconP1);
 		add(iconP2);
@@ -400,7 +416,7 @@ class PlayState extends MusicBeatState
 	{
 		scriptPack.callScripts("onStartDialogue", [dialogueBox, isStart]);
 		inCutscene = true;
-		camFollow.setPosition(boyfriend.getGraphicMidpoint().x - 200, dad.getGraphicMidpoint().y - 10);
+		camFollow.setPosition(bfGroup.members[0].getGraphicMidpoint().x - 200, dadGroup.members[0].getGraphicMidpoint().y - 10);
 		var black:FlxSprite = new FlxSprite(-100, -100).makeGraphic(FlxG.width * 2, FlxG.height * 2, FlxColor.BLACK);
 		black.scrollFactor.set();
 		add(black);
@@ -449,9 +465,7 @@ class PlayState extends MusicBeatState
 
 		startTimer = new FlxTimer().start(Conductor.crochet / 1000, function(tmr:FlxTimer)
 		{
-			dad.dance();
-			gf.dance();
-			boyfriend.dance();
+			for (group in [dadGroup, gfGroup, bfGroup]) group.dance();
 			switch (swagCounter)
 			{
 				case 0:
@@ -657,7 +671,7 @@ class PlayState extends MusicBeatState
 		{
 			// FlxG.log.add(i);
 			var babyArrow:StrumNote = new StrumNote(0, strumLine.y);
-			var style = player == 1 ? boyfriend.noteStyle : dad.noteStyle;
+			var style = player == 1 ? bfGroup.members[0].noteStyle : dadGroup.members[0].noteStyle;
 
 			babyArrow.frames = Paths.getSparrowAtlas('ui/game/notes/' + style);
 			babyArrow.animation.addByPrefix('green', 'arrowUP');
@@ -877,7 +891,7 @@ class PlayState extends MusicBeatState
 				FlxG.switchState(()->new GitarooPause());
 			}
 			else
-				openSubState(new PauseSubState(boyfriend.getScreenPosition().x, boyfriend.getScreenPosition().y));
+				openSubState(new PauseSubState(bfGroup.members[0].getScreenPosition().x, bfGroup.members[0].getScreenPosition().y));
 		}
 
 		if (FlxG.keys.justPressed.SEVEN)
@@ -969,7 +983,7 @@ class PlayState extends MusicBeatState
 		{
 			if(!perfectMode)
 			{
-				boyfriend.isStunned = true;
+				bfGroup.members[0].isStunned = true;
 
 				persistentUpdate = false;
 				persistentDraw = false;
@@ -979,7 +993,7 @@ class PlayState extends MusicBeatState
 				FlxG.sound.music.stop();
 			}
 
-			openSubState(new GameOverSubstate(boyfriend.getScreenPosition().x, boyfriend.getScreenPosition().y, boyfriend.deadForm));
+			openSubState(new GameOverSubstate(bfGroup.members[0].getScreenPosition().x, bfGroup.members[0].getScreenPosition().y, bfGroup.members[0].deadForm));
 
 			#if desktop
 			DiscordClient.changePresence("GAME OVER -- "
@@ -1155,12 +1169,12 @@ class PlayState extends MusicBeatState
 		}
 		if (focusondad)
 		{
-			camFollow.setPosition(dad.getMidpoint().x + 150 + dad.camOffset[0], dad.getMidpoint().y - 100 + dad.camOffset[1]);
+			camFollow.setPosition(dadGroup.members[0].getMidpoint().x + 150 + dadGroup.members[0].camOffset[0], dadGroup.members[0].getMidpoint().y - 100 + dadGroup.members[0].camOffset[1]);
 		}
 
 		if (!focusondad)
 		{
-			camFollow.setPosition(boyfriend.getMidpoint().x - 100 + boyfriend.camOffset[0], boyfriend.getMidpoint().y - 100 + boyfriend.camOffset[1]);
+			camFollow.setPosition(bfGroup.members[0].getMidpoint().x - 100 + bfGroup.members[0].camOffset[0], bfGroup.members[0].getMidpoint().y - 100 + bfGroup.members[0].camOffset[1]);
 		}
 		scriptPack.callScripts("postZoomCam", [focusondad]);
 	}
@@ -1428,9 +1442,9 @@ class PlayState extends MusicBeatState
 		var controlArray:Array<Bool> = [leftP, downP, upP, rightP];
 
 		// FlxG.watch.addQuick('asdfa', upP);
-		if ((upP || rightP || downP || leftP) && !boyfriend.isStunned && generatedMusic)
+		if ((upP || rightP || downP || leftP) && !bfGroup.members[0].isStunned && generatedMusic)
 		{
-			boyfriend.holdTimer = 0;
+			bfGroup.members[0].holdTimer = 0;
 
 			var possibleNotes:Array<Note> = [];
 
@@ -1526,11 +1540,11 @@ class PlayState extends MusicBeatState
 			});
 		}
 
-		if (boyfriend.holdTimer > Conductor.stepCrochet * 4 * 0.001 && !up && !down && !right && !left)
+		if (bfGroup.members[0].holdTimer > Conductor.stepCrochet * 4 * 0.001 && !up && !down && !right && !left)
 		{
-			if (boyfriend.animation.curAnim.name.startsWith('sing') && !boyfriend.animation.curAnim.name.endsWith('miss'))
+			if (bfGroup.members[0].animation.curAnim.name.startsWith('sing') && !bfGroup.members[0].animation.curAnim.name.endsWith('miss'))
 			{
-				boyfriend.dance();
+				bfGroup.dance();
 			}
 		}
 
@@ -1574,7 +1588,7 @@ class PlayState extends MusicBeatState
 
 	function noteMiss(direction:Int = 1):Void
 	{
-		if (!boyfriend.isStunned)
+		if (!bfGroup.members[0].isStunned)
 		{
 			var healthDetriment = 0.04;
 			var scoreDetriment = 10;
@@ -1587,9 +1601,9 @@ class PlayState extends MusicBeatState
 
 			scriptPack.callScripts("onMiss", [healthDetriment, scoreDetriment, missDetriment, gfSad, loseCombo, missSound, missAnimation, updateAccuracyOnMiss]);
 			health -= healthDetriment;
-			if (combo > 5 && gf.animOffsets.exists('sad') && gfSad)
-			{
-				gf.playAnim('sad');
+			for (gf in gfGroup.members) {
+				if (combo > 5 && gf.animOffsets.exists('sad') && gfSad)
+					gf.playAnim('sad');
 			}
 			if (loseCombo) combo = 0;
 			misses += missDetriment;
@@ -1599,12 +1613,12 @@ class PlayState extends MusicBeatState
 			if (missSound) FlxG.sound.play(Paths.soundRandom('missnote', 1, 3), FlxG.random.float(0.1, 0.2));
 
 			if (missAnimation) {
-				if (boyfriend.animation.getByName("singLEFTmiss") != null)
+				if (bfGroup.members[0].animation.getByName("singLEFTmiss") != null)
 				{
 					//'LEFT', 'DOWN', 'UP', 'RIGHT'
 					var fuckingDumbassBullshitFuckYou:String;
 					fuckingDumbassBullshitFuckYou = notestuffs[Math.round(Math.abs(direction)) % 4];
-					if(!boyfriend.nativelyPlayable)
+					if(!bfGroup.members[0].nativelyPlayable)
 					{
 						switch(notestuffs[Math.round(Math.abs(direction)) % 4])
 						{
@@ -1614,15 +1628,15 @@ class PlayState extends MusicBeatState
 								fuckingDumbassBullshitFuckYou = 'LEFT';
 						}
 					}
-					boyfriend.playAnim('sing' + fuckingDumbassBullshitFuckYou + "miss", true);
+					bfGroup.playAnim('sing' + fuckingDumbassBullshitFuckYou + "miss", true);
 				}
 				else
 				{
-					boyfriend.color = 0xFF000084;
+					bfGroup.members[0].color = 0xFF000084;
 					//'LEFT', 'DOWN', 'UP', 'RIGHT'
 					var fuckingDumbassBullshitFuckYou:String;
 					fuckingDumbassBullshitFuckYou = notestuffs[Math.round(Math.abs(direction)) % 4];
-					if(!boyfriend.nativelyPlayable)
+					if(!bfGroup.members[0].nativelyPlayable)
 					{
 						switch(notestuffs[Math.round(Math.abs(direction)) % 4])
 						{
@@ -1632,7 +1646,7 @@ class PlayState extends MusicBeatState
 								fuckingDumbassBullshitFuckYou = 'LEFT';
 						}
 					}
-					boyfriend.playAnim('sing' + fuckingDumbassBullshitFuckYou, true);
+					bfGroup.playAnim('sing' + fuckingDumbassBullshitFuckYou, true);
 				}
 			}
 			if (updateAccuracyOnMiss) updateAccuracy();
@@ -1703,38 +1717,41 @@ class PlayState extends MusicBeatState
 				altAnim = '-alt';
 		}
 
-		//'LEFT', 'DOWN', 'UP', 'RIGHT'
-		var singAnim:String;
-		singAnim = notestuffs[Math.round(Math.abs(daNote.noteData)) % 4];
-		if(dad.nativelyPlayable)
-		{
-			switch(notestuffs[Math.round(Math.abs(daNote.noteData)) % 4])
+		for (dad in dadGroup.members) {
+			//'LEFT', 'DOWN', 'UP', 'RIGHT'
+			var singAnim:String;
+			singAnim = notestuffs[Math.round(Math.abs(daNote.noteData)) % 4];
+			
+			if(dad.nativelyPlayable)
 			{
-				case 'LEFT':
-					singAnim = 'RIGHT';
-				case 'RIGHT':
-					singAnim = 'LEFT';
-			}
-		}
-		scriptPack.callScripts('onDadHit', [daNote]);
-		scriptPack.callScripts('onNoteHit', [daNote]);
-		dad.singTimer = 2;
-		if (dad.useVSliceSustains && !daNote.isSustainNote || !dad.useVSliceSustains) 
-			dad.playAnim('sing' + singAnim + altAnim, true);
-		dadStrums.forEach(function(sprite:StrumNote) {
-		if (Math.abs(Math.round(Math.abs(daNote.noteData)) % 4) == sprite.ID)
-			{
-				sprite.playAnim('confirm', true);
-
-				sprite.animation.onFinish.add(function(name:String)
+				switch(notestuffs[Math.round(Math.abs(daNote.noteData)) % 4])
 				{
-					sprite.playAnim('static', true);
-				});
+					case 'LEFT':
+						singAnim = 'RIGHT';
+					case 'RIGHT':
+						singAnim = 'LEFT';
+				}
 			}
+			scriptPack.callScripts('onDadHit', [daNote]);
+			scriptPack.callScripts('onNoteHit', [daNote]);
+			dad.singTimer = 2;
+			if (dad.useVSliceSustains && !daNote.isSustainNote || !dad.useVSliceSustains) 
+				dad.playAnim('sing' + singAnim + altAnim, true);
+
+			dad.holdTimer = 0;
+		}
+
+		dadStrums.forEach(function(sprite:StrumNote) {
+			if (Math.abs(Math.round(Math.abs(daNote.noteData)) % 4) == sprite.ID)
+				{
+					sprite.playAnim('confirm', true);
+
+					sprite.animation.onFinish.add(function(name:String)
+					{
+						sprite.playAnim('static', true);
+					});
+				}
 		});
-
-		dad.holdTimer = 0;
-
 		if (SONG.needsVoices)
 			vocals.volume = 1;
 
@@ -1783,9 +1800,9 @@ class PlayState extends MusicBeatState
 						fuckingDumbassBullshitFuckYou = 'LEFT';
 				}
 			}
-			boyfriend.singTimer = 2;
-			if (boyfriend.useVSliceSustains && !note.isSustainNote || !boyfriend.useVSliceSustains || boyfriend.animation.curAnim.name != 'sing' + fuckingDumbassBullshitFuckYou) 
-				boyfriend.playAnim('sing' + fuckingDumbassBullshitFuckYou, true);
+			bfGroup.members[0].singTimer = 2;
+			if (bfGroup.members[0].useVSliceSustains && !note.isSustainNote || !bfGroup.members[0].useVSliceSustains || bfGroup.members[0].animation.curAnim.name != 'sing' + fuckingDumbassBullshitFuckYou) 
+				bfGroup.playAnim('sing' + fuckingDumbassBullshitFuckYou, true);
 
 			playerStrums.forEach(function(spr:StrumNote)
 			{
@@ -1840,7 +1857,7 @@ class PlayState extends MusicBeatState
 		#end
 
 		// cool dancing crap is right here
-		for (char in [dad, boyfriend, gf]) {
+		for (group in [dadGroup, bfGroup, gfGroup]) for (char in group.members) {
 			if(curStep % char.dancingBeat == 0)
 				if (!char.animation.curAnim.name.startsWith("sing") && char.canDance && char.animation.curAnim != null && char.animation.curAnim.looped == false)
 					char.dance();
