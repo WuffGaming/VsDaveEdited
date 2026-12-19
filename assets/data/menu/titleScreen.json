@@ -1,0 +1,129 @@
+{
+    "props": [
+        {
+            "name": "gfDance",
+            "path": "titlescreen/gfDanceTitle",
+            "position": [550, 45],
+            "animations": [
+                {
+                    "name": "danceLeft",
+                    "prefix": "gfDance",
+                    "indices": [30, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+                },
+                {
+                    "name": "danceRight",
+                    "prefix": "gfDance",
+                    "indices": [15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+                }
+            ]
+        },
+        {
+            "name": "titleText",
+            "path": "titlescreen/titleEnter",
+            "position": [100, 620],
+            "animations":[
+                {
+                    "name": "press",
+                    "prefix": "ENTER PRESSED",
+                    "looped": true
+                },
+                {
+                    "name": "idle",
+                    "prefix": "Press Enter to Begin",
+                    "looped": true
+                }
+            ]
+        },
+        {
+            "name": "logoBl",
+            "path": "titlescreen/logoBumpin",
+            "position": [15, -25],
+            "animations": [
+                {
+                    "name": "bump",
+                    "prefix": "logo bumpin"
+                }
+            ]
+        }
+    ],
+    "introText": [
+        {
+            "beat": 1,
+            "text": ["Created by people like:"]
+        },
+        {
+            "beat": 2,
+            "text": ["MoldyGH\nMissingTextureMan101\nRapparep LOL"]
+        },
+        {
+            "beat": 3,
+            "text": [
+                "MoldyGH\nMissingTextureMan101\nRapparep LOL",
+                "TheBuilderXD\nErizur"
+            ]
+        },
+        {
+            "beat": 4,
+            "text": [
+                "MoldyGH\nMissingTextureMan101\nRapparep LOL",
+                "TheBuilderXD\nErizur",
+                "and our wonderful contributors!"
+            ]
+        },
+        {
+            "beat": 5
+        },
+        {
+            "beat": 6,
+            "text": [
+                "Supernovae by ArchWk"
+            ]
+        },
+        {
+            "beat": 7,
+            "text": [
+                "Supernovae by ArchWk",
+                "Glitch by The Boneyard"
+            ]
+        },
+        {
+            "beat": 8
+        },
+        {
+            "beat": 9,
+            "introTextCount": 1
+        },
+        {
+            "beat": 10,
+            "introTextCount": 2
+        },
+        {
+            "beat": 11,
+            "text": []
+        },
+        {
+            "beat": 12,
+            "text": [
+                "Friday Night Funkin'"
+            ]
+        },
+        {
+            "beat": 13,
+            "text": [
+                "Friday Night Funkin'",
+                "VS. Dave and Bambi:"
+            ]
+        },
+        {
+            "beat": 14,
+            "text": [
+                "Friday Night Funkin'",
+                "VS. Dave and Bambi:",
+                "Edited"
+            ]
+        },
+        {
+            "beat": 15
+        }
+    ]
+}

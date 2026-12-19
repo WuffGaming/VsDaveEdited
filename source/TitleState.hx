@@ -30,6 +30,10 @@ import modding.PolymodHandler;
 
 class TitleState extends MusicBeatState
 {
+	public var titleData:TitleScreen;
+
+	public var propArray:Array<FlxSprite> = [];
+
 	static var initialized:Bool = false;
 
 	var blackScreen:FlxSprite;
@@ -47,31 +51,35 @@ class TitleState extends MusicBeatState
 
 	override public function create():Void
 	{
-		FlxSprite.defaultAntialiasing = true;
-			
-        FlxG.mouse.visible = false; 
-
-		PolymodHandler.loadMods();
-
-		PlayerSettings.init();
-
 		curWacky = FlxG.random.getObject(getIntroTextShit());
 
-		// DEBUG BULLSHIT
+		if (!initialized) {
+			FlxSprite.defaultAntialiasing = true;
+				
+			FlxG.mouse.visible = false; 
 
-		#if desktop
-		DiscordClient.initialize();
-		#end
+			PolymodHandler.loadMods();
+
+			PlayerSettings.init();
+
+			// DEBUG BULLSHIT
+
+			#if desktop
+			DiscordClient.initialize();
+			#end
+				
+			FlxG.save.bind('edited', 'daveandbambi');
+
+			Settings.load();
+
+			Highscore.load();
+			
+			modding.DaveInterp.init();
+		}
+
+		titleData = Paths.loadJSON('menu/titleScreen');
 
 		super.create();
-			
-		FlxG.save.bind('edited', 'daveandbambi');
-
-		Settings.load();
-
-		Highscore.load();
-		
-		modding.DaveInterp.init();
 
 		new FlxTimer().start(1, function(tmr:FlxTimer)
 		{
@@ -79,10 +87,73 @@ class TitleState extends MusicBeatState
 		});
 	}
 
-	var logoBl:FlxSprite;
-	var gfDance:FlxSprite;
-	var danceLeft:Bool = false;
-	var titleText:FlxSprite;
+	function addProps() {
+		var bg:FlxSprite = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
+		add(bg);
+
+		if (titleData.props != null) for (prop in titleData.props) {
+			var propSprite:FlxSprite = new FlxSprite(prop.position[0], prop.position[1]);
+            if (prop.animations != null)
+            {
+                var tex:FlxAtlasFrames = Paths.getSparrowAtlas(prop.path);
+                propSprite.frames = tex;
+                if (propSprite.frames != null)
+                    for (anim in prop.animations)
+                    {
+                        var frameRate = anim.frameRate == null ? 24 : anim.frameRate;
+                        var looped = anim.looped == null ? false : anim.looped;
+
+                        if (anim.indices != null)
+                        {
+                            propSprite.animation.addByIndices(anim.name, anim.prefix, anim.indices, "", frameRate, looped, anim.flipX);
+                        }
+                        else
+                        {
+                            propSprite.animation.addByPrefix(anim.name, anim.prefix, frameRate, looped, anim.flipX);
+                        }
+                        if (anim.offset != null)
+                        {
+                            propSprite.x += anim.offset[0];
+                            propSprite.y += anim.offset[1];
+                        }
+                        propSprite.animation.play(anim.name, true);
+                    }
+            }
+            else
+            {
+                propSprite.loadGraphic(Paths.image(prop.path));
+            }
+
+            if (prop.antialiasing != null)
+                propSprite.antialiasing = prop.antialiasing;
+            else
+                propSprite.antialiasing = true;
+            if (prop.scale != null)
+                propSprite.scale.set(prop.scale[0], prop.scale[1]);
+
+            if (prop.graphicSize != null)
+                propSprite.setGraphicSize(Std.int(propSprite.width * prop.graphicSize));
+
+            if (prop.scroll != null)
+                propSprite.scrollFactor.set(prop.scroll[0], prop.scroll[1]);
+
+            if (prop.visible != null)
+                propSprite.visible = prop.visible;
+
+            if (prop.flipX != null)
+                propSprite.flipX = prop.flipX;
+
+            if (prop.flipY != null)
+                propSprite.flipY = prop.flipY;
+
+            if (prop.alpha != null)
+                propSprite.alpha = prop.alpha;
+
+            propSprite.updateHitbox();
+            add(propSprite);
+			propArray.push(propSprite);
+		}
+	}
 
 	function startIntro()
 	{
@@ -108,33 +179,6 @@ class TitleState extends MusicBeatState
 		Conductor.changeBPM(150);
 		persistentUpdate = true;
 
-		var bg:FlxSprite = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
-		add(bg);
-
-		logoBl = new FlxSprite(15, -25);
-		logoBl.frames = Paths.getSparrowAtlas('titlescreen/logoBumpin');
-		logoBl.antialiasing = true;
-		logoBl.animation.addByPrefix('bump', 'logo bumpin', 24);
-		logoBl.animation.play('bump');
-		logoBl.updateHitbox();
-
-		gfDance = new FlxSprite(FlxG.width * 0.4, FlxG.height * 0.07);
-		gfDance.frames = Paths.getSparrowAtlas('titlescreen/gfDanceTitle');
-		gfDance.animation.addByIndices('danceLeft', 'gfDance', [30, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "", 24, false);
-		gfDance.animation.addByIndices('danceRight', 'gfDance', [15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29], "", 24, false);
-		gfDance.antialiasing = true;
-		add(gfDance);
-		add(logoBl);
-
-		titleText = new FlxSprite(100, FlxG.height * 0.8);
-		titleText.frames = Paths.getSparrowAtlas('titlescreen/titleEnter');
-		titleText.animation.addByPrefix('idle', "Press Enter to Begin", 24);
-		titleText.animation.addByPrefix('press', "ENTER PRESSED", 24);
-		titleText.antialiasing = true;
-		titleText.animation.play('idle');
-		titleText.updateHitbox();
-		add(titleText);
-
 		credGroup = new FlxGroup();
 		add(credGroup);
 		textGroup = new FlxGroup();
@@ -142,10 +186,8 @@ class TitleState extends MusicBeatState
 		blackScreen = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
 		credGroup.add(blackScreen);
 
-		credTextShit = new Alphabet(0, 0, "MoldyGH\nMissingTextureMan101\nRapparep\nKrisspo\nTheBuilder\nCyndaquilDAC\nT5mpler\nErizur", true);
+		credTextShit = new Alphabet(0, 0, "", true);
 		credTextShit.screenCenter();
-
-		// credTextShit.alignment = CENTER;
 
 		credTextShit.visible = false;
 
@@ -212,11 +254,9 @@ class TitleState extends MusicBeatState
 
 		if (pressedEnter && !transitioning && skippedIntro)
 		{
-
-			titleText.animation.play('press');
-
 			FlxG.camera.flash(FlxColor.WHITE, 1);
 			FlxG.sound.play(Paths.sound('confirmMenu'), 0.7);
+			for (prop in propArray) if (prop.animation.exists('press')) prop.animation.play('press', true);
 
 			transitioning = true;
 			// FlxG.sound.music.stop();
@@ -238,7 +278,7 @@ class TitleState extends MusicBeatState
 		super.update(elapsed);
 	}
 
-	function createCoolText(textArray:Array<String>)
+	function setIntroText(textArray:Array<String>)
 	{
 		for (i in 0...textArray.length)
 		{
@@ -251,17 +291,7 @@ class TitleState extends MusicBeatState
 		}
 	}
 
-	function addMoreText(text:String)
-	{
-		var coolText:FlxText = new FlxText(0, 0, FlxG.width, text, 48);
-		coolText.setFormat("Comic Sans MS Bold", 48, FlxColor.WHITE, CENTER);
-		coolText.screenCenter(X);
-		coolText.y += (textGroup.length * 60) + 200;
-		credGroup.add(coolText);
-		textGroup.add(coolText);
-	}
-
-	function deleteCoolText()
+	function deleteIntroText()
 	{
 		while (textGroup.members.length > 0)
 		{
@@ -270,59 +300,40 @@ class TitleState extends MusicBeatState
 		}
 	}
 
-	function deleteOneCoolText()
-	{
-		credGroup.remove(textGroup.members[0], true);
-		textGroup.remove(textGroup.members[0], true);
-	}
+	var danced:Bool = false;
 
 	override function beatHit()
 	{
 		super.beatHit();
 
-		logoBl.animation.play('bump');
-		danceLeft = !danceLeft;
+		// play stupid beat animations
+		for (prop in propArray) {
+			if (prop.animation.exists('bump') && prop.animation.curAnim.name != 'press') prop.animation.play('bump', true);
+			// this is some stupid shit
+			if (prop.animation.exists('idle') && (prop.animation.curAnim.name != 'idle' && !prop.animation.curAnim.looped) && prop.animation.curAnim.name != 'press') prop.animation.play('idle', true);
 
-		if (danceLeft)
-			gfDance.animation.play('danceRight');
-		else
-			gfDance.animation.play('danceLeft');
+			if (prop.animation.exists('danceLeft') && danced && prop.animation.curAnim.name != 'press') prop.animation.play('danceLeft', true);
 
-		switch (curBeat)
-		{
-			case 1:
-			createCoolText(['Created by people like:']);
-			case 2:
-				addMoreText('MoldyGH\nMissingTextureMan101\nRapparep LOL');
-			case 3:
-				addMoreText('TheBuilderXD\nErizur');
-			case 4:
-				addMoreText('and our wonderful contributors!');
-			case 5:
-				deleteCoolText();
-			case 6:
-				createCoolText(['Supernovae by ArchWk']);
-			case 7:
-				addMoreText('Glitch by The Boneyard');
-			case 8:
-				deleteCoolText();
-			case 9:
-				createCoolText([curWacky[0]]);
-			case 10:
-				addMoreText(curWacky[1]);
-			case 11:
-				deleteCoolText();
-			case 12:
-				addMoreText("Friday Night Funkin'");
-			case 13:
-				addMoreText('VS. Dave and Bambi:');
-			case 14:
-				addMoreText('Edited');
-			case 15:
-				deleteCoolText();
-			case 16:
-				skipIntro();
+			if (prop.animation.exists('danceRight') && !danced && prop.animation.curAnim.name != 'press') prop.animation.play('danceRight', true);
 		}
+
+		danced = !danced;
+
+		var curText = titleData.introText[curBeat];
+		if (curText != null && curText.beat != null) {
+			deleteIntroText();
+			if (curText.text != null) setIntroText(curText.text);
+			if (curText.introTextCount != null && curText.introTextCount > 0) {
+				var text:Array<String> = [];
+				var i:Int = 0;
+				while (i <= curText.introTextCount) {
+					if (curWacky[i] != null)
+						text.push(curWacky[i]);
+					i++;
+				}
+			}
+		}
+		else skipIntro();
 	}
 
 	var skippedIntro:Bool = false;
@@ -331,10 +342,24 @@ class TitleState extends MusicBeatState
 	{
 		if (!skippedIntro)
 		{
-
+			addProps();
 			FlxG.camera.flash(FlxColor.WHITE, 4);
 			remove(credGroup);
 			skippedIntro = true;
 		}
 	}
+}
+
+typedef TitleScreen = {
+	var props:Array<SpriteDefs.PropData>;
+
+	var introText:Array<IntroTextInfo>;
+}
+
+typedef IntroTextInfo = {
+	var beat:Null<Int>;
+
+	var text:Array<String>;
+
+	var introTextCount:Null<Int>;
 }
