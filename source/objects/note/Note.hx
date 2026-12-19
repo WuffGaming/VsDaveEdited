@@ -145,9 +145,10 @@ class Note extends FlxSprite
 					case 3:
 						prevNote.animation.play('redhold');
 				}
-				if (antialiasing) gapFix = 1;
-				updateSustainLength();
+				prevNote.antialiasing = false;
+				if (prevNote.antialiasing) prevNote.gapFix = 1;
 			}
+			if (animation.curAnim.name.endsWith('end')) updateSustainLength();
 		}
 	}
 
@@ -215,12 +216,13 @@ class Note extends FlxSprite
 	}
 
 	public function updateSustainLength() {
-		if (prevNote != null) {
+		if (prevNote.isSustainNote && prevNote != null) {
 			var scroll = FlxMath.roundDecimal(PlayState.SONG.speed * scrollSpeed, 2);
 			var scaleThing:Float = Math.round((Conductor.stepCrochet) * (0.45 * scroll));
 			prevNote.scale.y = scaleThing / prevNote.frameHeight;
 			prevNote.updateHitbox();
 			prevNote.scale.y += gapFix / frameHeight;
+			if (prevNote.prevNote.isSustainNote) prevNote.prevNote.updateSustainLength();
 		}
 	}
 

@@ -1,5 +1,6 @@
 package objects;
 
+import flixel.util.FlxColor;
 import animate.FlxAnimate;
 
 class Character extends FlxAnimate
@@ -16,6 +17,7 @@ class Character extends FlxAnimate
 	public var curCharacter:String = 'bf';
 	public var icon:String = 'face';
 	public var altIcon:String = 'bf-old';
+	public var iconColor:Null<FlxColor> = null;
 	public var noteStyle:String = 'default';
 	public var deadForm:String = 'bf-dead';
 	
@@ -86,6 +88,8 @@ class Character extends FlxAnimate
 		deadForm = data.deathSkin == null ? 'bf-dead' : data.deathSkin; // add impossible
 
 		icon = data.icon;
+
+		iconColor = data.iconColor;
 
 		// charScale doesnt need to be global lmao?
 		var charScale = data.scale == null ? 1 : data.scale; // add gubby
@@ -297,6 +301,8 @@ typedef CharacterData =
 	var altIcon:String; // Easter egg icon when you press 9 on the keyboard
 
 	var icon:String; // What icon should be used?
+
+	var iconColor:Null<FlxColor>; // The color of the icon
 
 	var deathSkin:String; // What skin is used when character dies?
 

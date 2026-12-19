@@ -53,6 +53,11 @@ class MusicBeatState extends FlxTransitionableState
 		globalPack.callScripts('postUpdate', [elapsed]);
 	}
 
+	override function destroy() {
+		FlxG.bitmap.clearUnused();
+		super.destroy();
+	}
+
 	private function updateBeat():Void
 	{
 		curBeat = Math.floor(curStep / 4);

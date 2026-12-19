@@ -60,6 +60,8 @@ class PlayState extends MusicBeatState
 
 	public var boyfriendOldIcon:String = 'bf-old';
 
+	public var inst:FlxSound;
+
 	public var vocals:FlxSound;
 
 	public static var dadGroup:CharacterGroup;
@@ -350,7 +352,7 @@ class PlayState extends MusicBeatState
 
 		healthBar = new FlxBar(healthBarBG.x + 4, healthBarBG.y + 4, RIGHT_TO_LEFT, Std.int(healthBarBG.width - 8), Std.int(healthBarBG.height - 8), this, 'health', 0, 2);
 		healthBar.scrollFactor.set();
-		healthBar.createFilledBar(0xFFFF0000, 0xFF66FF33);
+		healthBar.createFilledBar(dad.iconColor == null ? 0xFFFF0000 : dad.iconColor, boyfriend.iconColor == null ? 0xFF66FF33 : boyfriend.iconColor);
 		add(healthBar);
 
 		
@@ -573,14 +575,21 @@ class PlayState extends MusicBeatState
 		Conductor.changeBPM(songData.bpm);
 
 		curSong = songData.song;
-		// ok lets preload the song stuff
-		FlxG.sound.load(Paths.inst('ingame/' + PlayState.SONG.song + '/song'));
-		if (SONG.needsVoices)
-			vocals = new FlxSound().loadEmbedded(Paths.voices('ingame/' + PlayState.SONG.song + '/song'));
-		else
-			vocals = new FlxSound();
 
-		FlxG.sound.list.add(vocals);
+
+		if (Assets.exists(Paths.inst('ingame/' + PlayState.SONG.song + '/song')))
+			inst = FlxG.sound.load(Paths.inst('ingame/' + PlayState.SONG.song + '/song'));
+		else
+			inst = FlxG.sound.list.recycle(FlxSound);
+		if (SONG.needsVoices && Assets.exists(Paths.voices('ingame/' + PlayState.SONG.song + '/song')))
+			vocals = FlxG.sound.load(Paths.voices('ingame/' + PlayState.SONG.song + '/song'));
+		else
+			vocals = FlxG.sound.list.recycle(FlxSound);
+
+		for (i in [inst, vocals]) {
+			FlxG.sound.defaultMusicGroup.add(i);
+			i.persist = false;
+		}
 
 		notes = new FlxTypedGroup<Note>();
 		add(notes);
@@ -879,20 +888,15 @@ class PlayState extends MusicBeatState
 		scoreTxt.screenCenter(X);
 		if (FlxG.keys.justPressed.ENTER && startedCountdown && canPause)
 		{
-			persistentUpdate = false;
-			persistentDraw = true;
-			paused = true;
-			var doGitaroo:Bool = true;
-			scriptPack.callScripts("onPause", [doGitaroo]);
-
-			// 1 / 1000 chance for Gitaroo Man easter egg
-			if (FlxG.random.bool(0.1) && doGitaroo)
-			{
-				// gitaroo man easter egg
-				FlxG.switchState(()->new GitarooPause());
-			}
-			else
+			var doPause:Bool = true;
+			scriptPack.callScripts("onPause", [doPause]);
+			if (doPause) {
+				persistentUpdate = false;
+				persistentDraw = true;
+				paused = true;
+				
 				openSubState(new PauseSubState(bfGroup.members[0].getScreenPosition().x, bfGroup.members[0].getScreenPosition().y));
+			}
 		}
 
 		if (FlxG.keys.justPressed.SEVEN)
