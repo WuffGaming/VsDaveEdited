@@ -18,7 +18,9 @@ class Note extends FlxSprite
 	public var canBeHit:Bool = false;
 	public var tooLate:Bool = false;
 	public var wasGoodHit:Bool = false;
+	public var parentNote:Note; // Only if Sustain Note
 	public var prevNote:Note;
+	public var gapFix:Float = 0;
 	public var scrollSpeed:Float = 1;
 
 	public var sustainLength:Float = 0;
@@ -83,23 +85,16 @@ class Note extends FlxSprite
 		updateHitbox();
 		antialiasing = true;
 
+		noteID = noteData;
 		switch (noteData)
 		{
 			case 0:
-				x += swagWidth * 0;
-				noteID = 0;
 				animation.play('purpleScroll');
 			case 1:
-				noteID = 1;
-				x += swagWidth * 1;
 				animation.play('blueScroll');
 			case 2:
-				noteID = 2;
-				x += swagWidth * 2;
 				animation.play('greenScroll');
 			case 3:
-				noteID = 3;
-				x += swagWidth * 3;
 				animation.play('redScroll');
 		}
 
@@ -150,13 +145,8 @@ class Note extends FlxSprite
 					case 3:
 						prevNote.animation.play('redhold');
 				}
-				//i took this from a random funkincrew commit from 2021 LOL
-				var scroll = FlxMath.roundDecimal(PlayState.SONG.speed * scrollSpeed, 2);
-				var scaleThing:Float = Math.round((Conductor.stepCrochet) * (0.45 * scroll));
-				if (antialiasing)
-					scaleThing *= 1.0 + (1.0 / prevNote.frameHeight);
-				prevNote.scale.y = scaleThing / prevNote.frameHeight;
-				prevNote.updateHitbox();
+				if (antialiasing) gapFix = 1;
+				updateSustainLength();
 			}
 		}
 	}
@@ -199,7 +189,6 @@ class Note extends FlxSprite
 		{
 			if (alpha > 0.3)
 				alpha = 0.3;
-			
 		}
 	}
 
@@ -225,7 +214,17 @@ class Note extends FlxSprite
 		}
 	}
 
-	// i took this all from nightmarevision
+	public function updateSustainLength() {
+		if (prevNote != null) {
+			var scroll = FlxMath.roundDecimal(PlayState.SONG.speed * scrollSpeed, 2);
+			var scaleThing:Float = Math.round((Conductor.stepCrochet) * (0.45 * scroll));
+			prevNote.scale.y = scaleThing / prevNote.frameHeight;
+			prevNote.updateHitbox();
+			prevNote.scale.y += gapFix / frameHeight;
+		}
+	}
+
+	// i took some of this from nightmarevision
 	public function clip(strum:StrumNote)
 	{
 		//organizational crap

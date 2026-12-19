@@ -631,6 +631,7 @@ class PlayState extends MusicBeatState
 					oldNote = unspawnNotes[Std.int(unspawnNotes.length - 1)];
 
 					var sustainNote:Note = new Note(daStrumTime + (Conductor.stepCrochet * susNote) + Conductor.stepCrochet, daNoteData, oldNote, true, gottaHitNote);
+					sustainNote.parentNote = swagNote;
 					sustainNote.scrollFactor.set();
 					scriptPack.callScripts('onNoteCreation', [sustainNote, true]);
 
@@ -1052,16 +1053,20 @@ class PlayState extends MusicBeatState
 							else
 								daNote.y = (strumliney - (Conductor.songPosition - daNote.strumTime) * (0.45 * FlxMath.roundDecimal(SONG.speed * daNote.scrollSpeed, 2)));
 							
-							if (downscroll) {
-								if (daNote.isSustainNote)
-								{
+							
+							if (daNote.isSustainNote)
+							{
+								if (downscroll) {
 									if (daNote.animation.curAnim.name.endsWith("end") && daNote.prevNote != null)
 										daNote.y += daNote.prevNote.height / 2;
 									daNote.y += daNote.frameHeight / 2;
 								}
+								else {
+									if (daNote.animation.curAnim.name.endsWith("end") && daNote.prevNote != null)
+										daNote.y -= daNote.prevNote.height / 8;
+									daNote.y -= daNote.frameHeight / 2;
+								}
 							}
-							else if (daNote.isSustainNote)
-								daNote.y -= daNote.frameHeight / 1.5;
 								
 
 							if(daNote.mustPress)
