@@ -581,6 +581,7 @@ class PlayState extends MusicBeatState
 			inst = FlxG.sound.load(Paths.inst('ingame/' + PlayState.SONG.song + '/song'));
 		else
 			inst = FlxG.sound.list.recycle(FlxSound);
+		FlxG.sound.music = inst;
 		if (SONG.needsVoices && Assets.exists(Paths.voices('ingame/' + PlayState.SONG.song + '/song')))
 			vocals = FlxG.sound.load(Paths.voices('ingame/' + PlayState.SONG.song + '/song'));
 		else
@@ -1048,30 +1049,8 @@ class PlayState extends MusicBeatState
 
 							var strum:StrumNote = strumGroup.members[daNote.noteData];
 							daNote.linkedStrumNote = strum;
-							var strumliney = daNote.linkedStrumNote.y;
 
-							if(daNote.isSustainNote && strum.sustainReduce) daNote.clip(daNote.linkedStrumNote);
-
-							if (downscroll)
-								daNote.y = (strumliney - (Conductor.songPosition - daNote.strumTime) * (-0.45 * FlxMath.roundDecimal(SONG.speed * daNote.scrollSpeed, 2)));
-							else
-								daNote.y = (strumliney - (Conductor.songPosition - daNote.strumTime) * (0.45 * FlxMath.roundDecimal(SONG.speed * daNote.scrollSpeed, 2)));
-							
-							
-							if (daNote.isSustainNote)
-							{
-								if (downscroll) {
-									if (daNote.animation.curAnim.name.endsWith("end") && daNote.prevNote != null)
-										daNote.y += daNote.prevNote.height / 2;
-									daNote.y += daNote.frameHeight / 2;
-								}
-								else {
-									if (daNote.animation.curAnim.name.endsWith("end") && daNote.prevNote != null)
-										daNote.y -= daNote.prevNote.height / 8;
-									daNote.y -= daNote.frameHeight / 2;
-								}
-							}
-								
+							if (daNote != null) daNote.followStrum(strum);
 
 							if(daNote.mustPress)
 							{

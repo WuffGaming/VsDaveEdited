@@ -21,36 +21,36 @@ import objects.HealthIcon;
 
 class FreeplayState extends MusicBeatState
 {
-	var songs:Array<SongMetadata> = [];
+	public var songs:Array<SongMetadata> = [];
 
-	var selector:FlxText;
-	var curSelected:Int = 0;
-	var curDifficulty:Int = 1;
+	public var selector:FlxText;
+	public var curSelected:Int = 0;
+	public var curDifficulty:Int = 1;
 
-	var bg:FlxSprite = new FlxSprite();
+	public var bg:FlxSprite = new FlxSprite();
 
-	var scoreText:FlxText;
-	var diffText:FlxText;
-	var lerpScore:Int = 0;
-	var intendedScore:Int = 0;
+	public var scoreText:FlxText;
+	public var diffText:FlxText;
+	public var lerpScore:Int = 0;
+	public var intendedScore:Int = 0;
 
-	private var grpSongs:FlxTypedGroup<Alphabet>;
-	private var curPlaying:Bool = false;
-	private var curChar:String = "unknown";
+	public var grpSongs:FlxTypedGroup<Alphabet>;
+	public var curPlaying:Bool = false;
+	public var curChar:String = "unknown";
 
-	private var inFreeplay:Bool = false;
+	public var inFreeplay:Bool = false;
 
-	private var curIcon:FlxSprite;
+	public var curIcon:FlxSprite;
 
-	private var categoryList:Array<String> = CoolUtil.coolTextFile(Paths.txt('freeplay/categoryList'));
+	public var categoryList:Array<String> = CoolUtil.coolTextFile(Paths.txt('freeplay/categoryList'));
 
-	private var curCategory:Int = 0;
+	public var curCategory:Int = 0;
 
-	private var nameAlpha:Alphabet;
+	public var nameAlpha:Alphabet;
 
-	var loadingPack:Bool = false;
+	public var loadingPack:Bool = false;
 
-	private var iconArray:Array<HealthIcon> = [];
+	public var iconArray:Array<HealthIcon> = [];
 
 	override function create()
 	{

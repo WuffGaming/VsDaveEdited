@@ -98,9 +98,6 @@ class Note extends FlxSprite
 				animation.play('redScroll');
 		}
 
-		getPlayStateStrums();
-		
-
 		// trace(prevNote);
 
 		// we make sure its downscroll and its a SUSTAIN NOTE (aka a trail, not a note)
@@ -156,11 +153,6 @@ class Note extends FlxSprite
 	{
 		super.update(elapsed);
 
-		getPlayStateStrums();
-
-		if (FlxG.state is PlayState && linkedStrumNote != null) 
-			x = linkedStrumNote.x + (isSustainNote ? width : 0);
-
 		if (mustPress)
 		{
 			// The * 0.5 is so that it's easier to hit them too late, instead of too early
@@ -193,24 +185,34 @@ class Note extends FlxSprite
 		}
 	}
 
-	function getPlayStateStrums() {
-		if (FlxG.state is PlayState && linkedStrumNote == null) {
-			if (mustPress) {
-				PlayState.instance.playerStrums.forEach(function(spr:StrumNote) {
-					if (spr.ID == noteID)
-					{
-						linkedStrumNote = spr;
-					}
-				});
+	public function followStrum(strum:StrumNote) {
+		linkedStrumNote = strum;
+		var strumliney = strum.y;
+
+		if(isSustainNote && strum.sustainReduce) clip(strum);
+
+		x = strum.x + (isSustainNote ? width : 0);
+
+
+		if (PlayState.downscroll)
+			y = (strumliney - (Conductor.songPosition - strumTime) * (-0.45 * FlxMath.roundDecimal(PlayState.SONG.speed * scrollSpeed, 2)));
+		else
+			y = (strumliney - (Conductor.songPosition - strumTime) * (0.45 * FlxMath.roundDecimal(PlayState.SONG.speed * scrollSpeed, 2)));
+
+		if (strum.copyAngle)
+			angle = strum.angle;
+		
+		if (isSustainNote)
+		{
+			if (PlayState.downscroll) {
+				if (animation.curAnim.name.endsWith("end") && prevNote != null)
+					y += prevNote.height / 2;
+				y += frameHeight / 2;
 			}
-			else
-			{
-				PlayState.instance.dadStrums.forEach(function(spr:StrumNote) {
-						if (spr.ID == noteID)
-						{
-							linkedStrumNote = spr;
-						}
-				});
+			else {
+				if (animation.curAnim.name.endsWith("end") && prevNote != null)
+					y -= prevNote.height / 8;
+				y -= frameHeight / 2;
 			}
 		}
 	}
