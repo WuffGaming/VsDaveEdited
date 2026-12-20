@@ -110,7 +110,7 @@ class MainMenuState extends MusicBeatState
 					}});
 			else
 				menuItem.y = 60 + (i * 160);
-			globalPack.callScripts('onMenuItem', [menuItem]);
+			GlobalScripts.globalPack.callScripts('onMenuItem', [menuItem]);
 		}
 
 		firstStart = false;
@@ -165,7 +165,7 @@ class MainMenuState extends MusicBeatState
 			if (controls.ACCEPT)
 			{
 				var flicker:Bool = true;
-				globalPack.callScripts('onSelectItem', [optionShit[curSelected], flicker]);
+				GlobalScripts.globalPack.callScripts('onSelectItem', [optionShit[curSelected], flicker]);
 				if (flicker) {
 					selectedSomethin = true;
 					FlxG.sound.play(Paths.sound('confirmMenu'));

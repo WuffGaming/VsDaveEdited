@@ -8,6 +8,7 @@ import haxe.format.JsonParser;
 import json.JSONData;
 import json.patch.JSONPatch;
 import modding.HAssets as Assets;
+import modding.scripting.GlobalScripts;
 
 import options.Flags;
 

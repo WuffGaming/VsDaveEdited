@@ -102,7 +102,7 @@ class ExtrasMenuState extends MusicBeatState
 					}});
 			else
 				menuItem.y = 60 + (i * 160);
-			globalPack.callScripts('onMenuItem', [menuItem]);
+			GlobalScripts.globalPack.callScripts('onMenuItem', [menuItem]);
 		}
 
 		firstStart = false;
@@ -156,7 +156,7 @@ class ExtrasMenuState extends MusicBeatState
 			if (controls.ACCEPT)
 			{
 				var flicker:Bool = true;
-				globalPack.callScripts('onSelectItem', [optionShit[curSelected], flicker]);
+				GlobalScripts.globalPack.callScripts('onSelectItem', [optionShit[curSelected], flicker]);
         		if (optionShit[curSelected] == 'discord' || optionShit[curSelected] == 'merch')
 				{
                     switch(optionShit[curSelected])

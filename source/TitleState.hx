@@ -75,6 +75,8 @@ class TitleState extends MusicBeatState
 			Highscore.load();
 			
 			modding.DaveInterp.init();
+
+			GlobalScripts.init();
 		}
 
 		titleData = Paths.loadJSON('menu/titleScreen');

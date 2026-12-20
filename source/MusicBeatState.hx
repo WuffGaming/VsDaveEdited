@@ -16,8 +16,6 @@ class MusicBeatState extends FlxTransitionableState
 	public var curBeat:Int = 0;
 	public var controls(get, never):Controls;
 
-	public var globalPack:HScriptPack = new HScriptPack(Assets.readDirectory("assets/global/", ['.hx', '.hxc'], false), true);
-
 	inline function get_controls():Controls
 		return PlayerSettings.player1.controls;
 	
@@ -31,10 +29,7 @@ class MusicBeatState extends FlxTransitionableState
 	}
 
 	override function create() {
-		globalPack.callScripts('preCreate');
 		super.create();
-		globalPack.callScripts('create');
-		globalPack.callScripts('postCreate');
 	}
 
 	override function update(elapsed:Float)
@@ -49,8 +44,6 @@ class MusicBeatState extends FlxTransitionableState
 			stepHit();
 
 		super.update(elapsed);
-		globalPack.callScripts('update', [elapsed]);
-		globalPack.callScripts('postUpdate', [elapsed]);
 	}
 
 	override function destroy() {
@@ -81,18 +74,17 @@ class MusicBeatState extends FlxTransitionableState
 
 	public function stepHit():Void
 	{
-		globalPack.callScripts('stepHit', [curStep]);
-		globalPack.setScripts('curStep', curStep);
+		GlobalScripts.globalPack.callScripts('stepHit', [curStep]);
+		GlobalScripts.globalPack.setScripts('curStep', curStep);
 		if (curStep % 4 == 0)
 			beatHit();
-		globalPack.callScripts('postStepHit', [curStep]);
+		GlobalScripts.globalPack.callScripts('postStepHit', [curStep]);
 	}
 
 	public function beatHit():Void
 	{
-		globalPack.callScripts('beatHit', [curBeat]);
-		globalPack.setScripts('curBeat', curBeat);
-		globalPack.callScripts('postBeatHit', [curBeat]);
-		//do literally nothing dumbass
+		GlobalScripts.globalPack.callScripts('beatHit', [curBeat]);
+		GlobalScripts.globalPack.setScripts('curBeat', curBeat);
+		GlobalScripts.globalPack.callScripts('postBeatHit', [curBeat]);
 	}
 }
