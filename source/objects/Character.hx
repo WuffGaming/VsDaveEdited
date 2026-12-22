@@ -95,7 +95,9 @@ class Character extends FlxAnimate
 		var charScale = data.scale == null ? 1 : data.scale; // add gubby
 
 		try {
-			if (Paths.getAnimateAtlas(data.path) != null)
+			if (Paths.getSwfAtlas(data.path) != null)
+				frames = Paths.getSwfAtlas(data.path);
+			else if (Paths.getAnimateAtlas(data.path) != null)
 				frames = Paths.getAnimateAtlas(data.path);
 			else if (Paths.getSparrowAtlas(data.path) != null)
 				frames = Paths.getSparrowAtlas(data.path);

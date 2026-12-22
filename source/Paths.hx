@@ -120,6 +120,12 @@ class Paths
 		return getPath('images/$key.png', IMAGE, library);
 	}
 
+	inline static public function swf(key:String, ?library:String)
+	{
+		return getPath('images/$key.swf', IMAGE, library);
+	}
+
+
 	inline static public function jsonImg(key:String, ?library:String)
 	{
 		return getPath('images/$key.json', IMAGE, library);
@@ -234,4 +240,7 @@ class Paths
 
 	inline static public function getAnimateAtlas(key:String, ?settings:FlxAnimateSettings, ?unique:Bool):FlxAnimateFrames
 		return FlxAnimateFrames.fromAnimate('assets/images/' + key, null, null, null, unique, settings);
+
+	inline static public function getSwfAtlas(key:String, ?settings:FlxAnimateSettings, ?unique:Bool):FlxAnimateFrames
+		return FlxAnimateFrames.fromSWF(swf(key) + key, unique, settings);
 }

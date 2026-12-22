@@ -29,7 +29,7 @@
     {
       "name": "flixel-animate",
       "type": "git",
-      "ref": "c2df859c62eb24a9e6d2e580a5a69d1f338d24d7",
+      "ref": "a97a186f4f1f79b372471c546dde19f721a21128",
       "url": "https://github.com/WuffGaming/flixel-animate-swf-temp-port"
     },
     {
@@ -86,7 +86,7 @@
     {
       "name": "lime",
       "type": "git",
-      "ref": "c5f07ea9b548ccac51d73ade3f4e4c02def4f830",
+      "ref": "c19aae32f4d931dbf8d20688fea2606d56370dbe",
       "url": "https://github.com/FunkinCrew/lime"
     },
     {
