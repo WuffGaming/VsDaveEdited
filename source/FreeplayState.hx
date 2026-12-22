@@ -21,6 +21,8 @@ import objects.HealthIcon;
 
 class FreeplayState extends MusicBeatState
 {
+	public var categorySavedData:Array<CategoryData> = [];
+
 	public var songs:Array<SongMetadata> = [];
 
 	public var selector:FlxText;
@@ -82,12 +84,25 @@ class FreeplayState extends MusicBeatState
 
 		add(curIcon);
 
+		if (categorySavedData.length <= 0) getCategorySongs();
+
 		super.create();
+	}
+
+	public function getCategorySongs() {
+		for (cat in categoryList) {
+			var data = cast Paths.loadJSON('freeplay/categories/' + cat.toLowerCase());
+			if (data != null) {
+				categorySavedData.push(data);
+				new FlxSprite().loadGraphic(Paths.image('freeplay/categories/' + (data.icon == null ? cat.toLowerCase() : data.icon))); // preload icon maybe
+			}	
+		}
+		if (categorySavedData.length <= 0) throw "No categories could be found!";
 	}
 
 	public function loadPackSongs()
 	{
-		var categoryData:CategoryData = cast Paths.loadJSON('freeplay/categories/' + categoryList[curCategory].toLowerCase());
+		var categoryData:CategoryData = categorySavedData[curCategory];
 		for (song in categoryData.songs) {
 			var name:String = song.name == null ? 'House' : song.name;
 			var displayName = song.displayName == null ? name : song.displayName;
@@ -159,7 +174,7 @@ class FreeplayState extends MusicBeatState
 		{
 			curCategory = 0;
 		}
-		var categoryData:CategoryData = cast Paths.loadJSON('freeplay/categories/' + categoryList[curCategory].toLowerCase());
+		var categoryData:CategoryData = categorySavedData[curCategory];
 		nameAlpha.destroy();
 		nameAlpha = new Alphabet(40,(FlxG.height / 2) - 282,(categoryData.displayName == null ? categoryList[curCategory] : categoryData.displayName),true,false);
 		nameAlpha.screenCenter(X);
