@@ -58,8 +58,6 @@ class PlayState extends MusicBeatState
 	public var detailsText:String = "";
 	public var detailsPausedText:String = "";
 
-	public var boyfriendOldIcon:String = 'bf-old';
-
 	public var inst:FlxSound;
 
 	public var vocals:FlxSound;
@@ -290,8 +288,6 @@ class PlayState extends MusicBeatState
 
 		bfGroup.members[0].x += bfGroup.members[0].gameOffset[0];
 		bfGroup.members[0].y += bfGroup.members[0].gameOffset[1];
-
-		boyfriendOldIcon = bfGroup.members[0].altIcon;
 
 		for (group in [gfGroup, dadGroup, bfGroup]) {
 			add(group);
@@ -871,14 +867,13 @@ class PlayState extends MusicBeatState
 
 		if (FlxG.keys.justPressed.NINE)
 		{
-			if (iconP1.animation.curAnim.name == boyfriendOldIcon)
+			if (iconP1.curIcon == boyfriend.altIcon)
 			{
-				var isBF:Bool = formoverride == 'bf' || formoverride == 'none';
-				iconP1.animation.play(isBF ? SONG.player1 : formoverride);
+				iconP1.changeIcon(boyfriend.icon);
 			}
 			else
 			{
-				iconP1.animation.play(boyfriendOldIcon);
+				iconP1.changeIcon(boyfriend.altIcon);
 			}
 		}
 

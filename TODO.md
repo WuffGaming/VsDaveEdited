@@ -1,7 +1,6 @@
 TODO:
 
 - actually fix hold notes being slightly disconnected from notes
-- reimplement bf alt icon
 - difficulty rework
 - separate menu item sprites
 - fix ost menu and make it data driven
