@@ -24,7 +24,7 @@ sorry
 
     public var accuracyDisplay:Null<Bool> = true;
 
-    public var donoteclick:Null<Bool> = true;
+    public var donoteclick:Null<Bool> = false;
 
     public var freeplayCuts:Null<Bool> = true;
 

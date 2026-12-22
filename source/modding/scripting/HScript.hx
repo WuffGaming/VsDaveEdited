@@ -36,6 +36,8 @@ class HScript extends Script {
 		set('FileSystem', FileSystem);
 		#end
 
+		set('DaveSprite', dave.DaveSprite);
+
 		set('FlxG', flixel.FlxG);
 		set('FlxMath', flixel.math.FlxMath);
 		set('FlxSprite', flixel.FlxSprite);

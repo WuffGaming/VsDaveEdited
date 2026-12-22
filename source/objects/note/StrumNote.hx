@@ -1,8 +1,8 @@
 package objects.note;
 
-import flixel.FlxSprite;
+import dave.DaveSprite;
 
-class StrumNote extends FlxSprite
+class StrumNote extends DaveSprite
 {
 	public var sustainReduce:Bool = true;
 
@@ -13,8 +13,10 @@ class StrumNote extends FlxSprite
 		super(x, y);
 	}
 
-	public function playAnim(anim:String, ?force:Bool = false) {
-		animation.play(anim, force);
+	public override function playAnim(animName:String, force:Bool = false, reversed:Bool = false, frame:Int = 0) {
+
+		super.playAnim(animName, force, reversed, frame);
+
 		if(animation.curAnim != null) {
 			centerOffsets();
 			centerOrigin();

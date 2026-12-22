@@ -2,13 +2,13 @@ package objects.note;
 
 
 import flixel.FlxG;
-import flixel.FlxSprite;
+import dave.DaveSprite;
 import flixel.math.FlxMath;
 import flixel.math.FlxRect;
 import objects.note.StrumNote;
 import PlayState;
 
-class Note extends FlxSprite
+class Note extends DaveSprite
 {
 	public var strumTime:Float = 0;
 
@@ -64,7 +64,7 @@ class Note extends FlxSprite
 		if (PlayState.instance != null)
 			style = musthit ? PlayState.boyfriend.noteStyle : PlayState.dad.noteStyle;
 		var dumbasspath:String = 'ui/game/notes/' + style;
-		frames = Paths.getSparrowAtlas(dumbasspath);
+		loadFrames(dumbasspath);
 
 		animation.addByPrefix('greenScroll', 'green0');
 		animation.addByPrefix('redScroll', 'red0');

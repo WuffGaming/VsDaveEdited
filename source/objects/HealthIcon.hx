@@ -2,6 +2,7 @@ package objects;
 
 import flixel.FlxSprite;
 import flixel.math.FlxMath;
+import dave.DaveSprite;
 
 typedef IconData =
 {
@@ -18,10 +19,11 @@ typedef IconData =
 	var animations:Array<SpriteDefs.AnimationData>;
 }
 
-class HealthIcon extends FlxSprite
+class HealthIcon extends DaveSprite
 {
 	/**
 	 * Used to represent character icons & the color on the healthbar.
+	 * Kept as an FlxSprite for stupid compat's sake
 	 */
 	public var sprTracker:FlxSprite;
 
@@ -78,23 +80,40 @@ class HealthIcon extends FlxSprite
 			{
 				trace('${curIcon} is an animated icon! Wow!');
 				animatedIcon = true;
-				frames = Paths.getSparrowAtlas(iconPath + curIcon);
-				for (anim in data.animations)
-				{
-					var frameRate = anim.frameRate ?? 24;
-					var looped = anim.looped ?? false;
-					var flipY = anim.flipY ?? false;
+				loadFrames(iconPath + curIcon);
+				if (frames != null) {
+					for (anim in data.animations)
+					{
+						var offset = anim.offset == null ? [0,0] : anim.offset;
+						var frameRate = anim.frameRate == null ? 24 : anim.frameRate;
+						var looped = anim.looped == null ? false : anim.looped;
+						var flipx = anim.flipX == null ? false : anim.flipX;
+						var flipy = anim.flipY == null ? false : anim.flipY;
+						var useLabel = anim.label == null ? false : anim.label;
 
-					if (anim.indices != null)
-					{
-						animation.addByIndices(anim.name, anim.prefix, anim.indices, "", frameRate, looped, isPlayer, flipY);
-					}
-					else
-					{
-						animation.addByPrefix(anim.name, anim.prefix, frameRate, looped, isPlayer, flipY);
+						if (!isAnimate) {
+							if (anim.indices != null)
+								animation.addByIndices(anim.name, anim.prefix, anim.indices, "", frameRate, looped, flipx, flipy);
+							else
+								animation.addByPrefix(anim.name, anim.prefix, frameRate, looped, flipx, flipy);
+						}
+						else {
+							if (useLabel) {
+								if (anim.indices != null)
+									this.anim.addByFrameLabelIndices(anim.name, anim.prefix, anim.indices, frameRate, looped, flipx, flipy);
+								else
+									this.anim.addByFrameLabel(anim.name, anim.prefix, frameRate, looped, flipx, flipy);
+							}
+							else {
+								if (anim.indices != null)
+									this.anim.addBySymbolIndices(anim.name, anim.prefix, anim.indices, frameRate, looped, flipx, flipy);
+								else
+									this.anim.addBySymbol(anim.name, anim.prefix, frameRate, looped, flipx, flipy);
+							}
+						}
+						addOffset(anim.name, anim.offset[0], anim.offset[1]);
 					}
 				}
-				animation.play('normal', true);
 			}
 			else
 			{

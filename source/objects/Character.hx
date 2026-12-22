@@ -1,9 +1,9 @@
 package objects;
 
 import flixel.util.FlxColor;
-import animate.FlxAnimate;
+import dave.DaveSprite;
 
-class Character extends FlxAnimate
+class Character extends DaveSprite
 {
 	// Character State Stuff
 	public var isPlayer:Bool = false;
@@ -34,13 +34,11 @@ class Character extends FlxAnimate
 	public var globalOffset:Array<Float> = [0, 0];
 	public var gameOffset:Array<Float> = [0, 0];
 	public var camOffset:Array<Float> = [0, 0];
-	public var animOffsets:Map<String, Array<Dynamic>>;
 
 	public function new(x:Float, y:Float, ?character:String = "bf", ?isPlayer:Bool = false)
 	{
 		super(x, y);
 
-		animOffsets = new Map<String, Array<Dynamic>>();
 		curCharacter = character;
 		this.isPlayer = isPlayer;
 
@@ -95,14 +93,7 @@ class Character extends FlxAnimate
 		var charScale = data.scale == null ? 1 : data.scale; // add gubby
 
 		try {
-			if (Paths.getSwfAtlas(data.path) != null)
-				frames = Paths.getSwfAtlas(data.path);
-			else if (Paths.getAnimateAtlas(data.path) != null)
-				frames = Paths.getAnimateAtlas(data.path);
-			else if (Paths.getSparrowAtlas(data.path) != null)
-				frames = Paths.getSparrowAtlas(data.path);
-			else
-				throw 'Sheet could not be found!';
+			loadFrames(data.path);
 		}
 		catch (e) {
 			trace(e.details());
@@ -223,7 +214,7 @@ class Character extends FlxAnimate
 		}
 	}
 
-	public function playAnim(animName:String, force:Bool = false, reversed:Bool = false, frame:Int = 0):Void
+	public override function playAnim(animName:String, force:Bool = false, reversed:Bool = false, frame:Int = 0):Void
 	{
 		if (!animation.exists(animName) || animName.toLowerCase().startsWith('idle') && !canDance || animName.toLowerCase().startsWith('sing') && !canSing)
 			return;
@@ -264,11 +255,6 @@ class Character extends FlxAnimate
 		{
 			animation.play(animName + '-loop', force, reversed, frame);
 		}
-	}
-
-	public function addOffset(name:String, x:Float = 0, y:Float = 0)
-	{
-		animOffsets[name] = [x, y];
 	}
 }
 
