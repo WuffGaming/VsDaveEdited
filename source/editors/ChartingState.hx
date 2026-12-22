@@ -118,7 +118,7 @@ class ChartingState extends MusicBeatState
 
 		if (PlayState.SONG != null) {
 			_song = PlayState.SONG;
-			curDiff = CoolUtil.difficultyString();
+			curDiff = PlayState.storyDifficulty;
 		}
 		else {// we want to automatically load house lol
 			_song = Song.loadFromJson('house', 'hard');

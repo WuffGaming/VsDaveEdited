@@ -13,7 +13,7 @@ class Highscore
 	#end
 
 
-	public static function saveScore(song:String, score:Int = 0, ?diff:Int = 0, ?char:String = "bf"):Void
+	public static function saveScore(song:String, score:Int = 0, ?diff:String = 'normal', ?char:String = "bf"):Void
 	{
 		var daSong:String = formatSong(song, diff);
 		trace("saveScore" + daSong);
@@ -32,22 +32,20 @@ class Highscore
 			}
 	}
 
-	public static function saveWeekScore(week:Int = 1, score:Int = 0, ?diff:Int = 0, ?char:String = "bf"):Void
+	public static function saveWeekScore(week:Int = 1, score:Int = 0, ?diff:String = 'normal', ?char:String = "bf"):Void
 		{
-	
-	
 			var daWeek:String = formatSong('week' + week, diff);
 	
 			if (songScores.exists(daWeek))
 			{
 				if (songScores.get(daWeek) < score)
 				{
-					setScore(daWeek, score,char);
+					setScore(daWeek, score, char);
 				}
 			}
 			else
 			{
-				setScore(daWeek, score,char);
+				setScore(daWeek, score, char);
 			}
 		}
 
@@ -73,33 +71,12 @@ class Highscore
 		FlxG.save.flush();
 	}
 
-	public static function formatSong(song:String, diff:Int):String
+	public static function formatSong(song:String, diff:String):String
 	{
-		var daSong:String = song;
-
-		if (diff == 0)
-			daSong += '-easy';
-		else if (diff == 2)
-			daSong += '-hard';
-
-		return daSong;
+		return diff + '-' + song;
 	}
 
-	public static function getDifficulty(song:String, diff:Int):String
-	{
-		var songJson:String = '';
-
-		if (diff == 0)
-			songJson = 'easy';
-		else if (diff == 2)
-			songJson = 'hard';
-		else
-			songJson = 'normal';
-
-		return songJson;
-	}
-
-	public static function getScore(song:String, diff:Int):Int
+	public static function getScore(song:String, diff:String):Int
 		{
 			if (!songScores.exists(formatSong(song, diff)))
 			{
@@ -108,7 +85,7 @@ class Highscore
 			return songScores.get(formatSong(song, diff));
 		}
 
-	public static function getChar(song:String, diff:Int):String
+	public static function getChar(song:String, diff:String):String
 		{
 			if (songChars == null)
 				return "ERROR";
@@ -120,7 +97,7 @@ class Highscore
 			return songChars.get(formatSong(song, diff));
 		}
 
-	public static function getWeekScore(week:Int, diff:Int):Int
+	public static function getWeekScore(week:Int, diff:String):Int
 		{
 			if (!songScores.exists(formatSong('week' + week, diff)))
 			{
@@ -129,7 +106,7 @@ class Highscore
 			return songScores.get(formatSong('week' + week, diff));
 		}
 
-	public static function getWeekChar(week:Int, diff:Int):String
+	public static function getWeekChar(week:Int, diff:String):String
 		{
 			if (!songScores.exists(formatSong('week' + week, diff)))
 			{

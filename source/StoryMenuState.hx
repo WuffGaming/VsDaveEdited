@@ -44,7 +44,19 @@ class StoryMenuState extends MusicBeatState
 
 	var curWeek:Int = 0;
 
-	var curDifficulty:Int = 1;
+	// in alphabetical order, the default difficulties that can be selected.
+	public var defaultDifficultyList:Array<String> = [
+		'easy',
+		'hard',
+		'normal'
+	];
+	public var curDifficulty:Int = 1;
+	public var curDifficultyList:Array<String> = [];
+	public var curDifficultyText(get, null):String;
+	public function get_curDifficultyText():String {
+		return curDifficultyList[curDifficulty];
+	}
+
 
 	var weekBackground:FlxSprite;
 
@@ -317,19 +329,9 @@ class StoryMenuState extends MusicBeatState
 		PlayState.isStoryMode = true;
 		selectedWeek = true;
 
-		var diffic = "normal";
+		PlayState.storyDifficulty = curDifficultyText;
 
-		switch (curDifficulty)
-		{
-			case 0:
-				diffic = 'easy';
-			case 2:
-				diffic = 'hard';
-		}
-
-		PlayState.storyDifficulty = curDifficulty;
-
-		PlayState.SONG = Song.loadFromJson(PlayState.storyPlaylist[0].toLowerCase(), diffic);
+		PlayState.SONG = Song.loadFromJson(PlayState.storyPlaylist[0].toLowerCase(), curDifficultyText);
 		PlayState.storyWeek = curWeek;
 		PlayState.campaignScore = 0;
 		new FlxTimer().start(1, function(tmr:FlxTimer)
@@ -341,15 +343,24 @@ class StoryMenuState extends MusicBeatState
 	}
 	function updateDifficultySprite()
 	{
-		switch (curDifficulty)
-		{
-			case 0:
-				sprDifficulty.loadGraphic(Paths.image('storyMenus/difficulties/easy'));
-			case 1:
-				sprDifficulty.loadGraphic(Paths.image('storyMenus/difficulties/normal'));
-			case 2:
-				sprDifficulty.loadGraphic(Paths.image('storyMenus/difficulties/hard'));
+		sprDifficulty.loadGraphic(Paths.image('storyMenus/difficulties/' + curDifficultyText));
+	}
+
+	function getNewDifficultyList() {
+		var newList:Array<String> = Paths.readDir('songs/ingame/' + weekSongs[curWeek][0].toLowerCase() + '/charts/', ['.json'], true);
+		var bitch:Array<String> = [];
+		for (i in newList) {
+			var n = i.split('/');
+			trace(i);
+			trace(n);
+			i = n[n.length - 1];
+			bitch.push(i); // LITERALLY FUCK YOU
 		}
+		trace(newList);
+		trace(bitch);
+		if (defaultDifficultyList != bitch)
+			curDifficultyList = bitch;
+		else curDifficultyList = ['easy', 'normal', 'hard']; // automatically organize
 	}
 
 	function changeDifficulty(change:Int = 0):Void
@@ -357,19 +368,16 @@ class StoryMenuState extends MusicBeatState
 		curDifficulty += change;
 		
 		if (curDifficulty < 0)
-			curDifficulty = 2;
-		if (curDifficulty > 2)
+			curDifficulty = curDifficultyList.length - 1;
+
+		if (curDifficulty > curDifficultyList.length - 1)
 			curDifficulty = 0;
 
 		updateDifficultySprite();
 
 		// USING THESE WEIRD VALUES SO THAT IT DOESNT FLOAT UP
 		sprDifficulty.y = leftArrow.y - 15;
-		intendedScore = Highscore.getWeekScore(curWeek, curDifficulty);
-
-		#if !switch
-		intendedScore = Highscore.getWeekScore(curWeek, curDifficulty);
-		#end
+		intendedScore = Highscore.getWeekScore(curWeek, curDifficultyText);
 
 		FlxTween.tween(sprDifficulty, {y: leftArrow.y + 15, alpha: 1}, 0.07);
 	}
@@ -385,13 +393,11 @@ class StoryMenuState extends MusicBeatState
 		if (curWeek < 0)
 			curWeek = weekList.length - 1;
 
-		if (curDifficulty < 0)
-			curDifficulty = 2;
-		if (curDifficulty > 2)
-			curDifficulty = 0;
+		getNewDifficultyList();
+
+		changeDifficulty();
 
 		addWeekProps(weekDatas[curWeek]);
-		updateDifficultySprite();
 		
 		var bullShit:Int = 0;
 		
@@ -429,7 +435,7 @@ class StoryMenuState extends MusicBeatState
 		txtTracklist.x -= FlxG.width * 0.35;
 
 		#if !switch
-		intendedScore = Highscore.getWeekScore(curWeek, curDifficulty);
+		intendedScore = Highscore.getWeekScore(curWeek, curDifficultyText);
 		#end
 	}
 }

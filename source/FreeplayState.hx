@@ -27,7 +27,19 @@ class FreeplayState extends MusicBeatState
 
 	public var selector:FlxText;
 	public var curSelected:Int = 0;
+
+	// in alphabetical order, the default difficulties that can be selected.
+	public var defaultDifficultyList:Array<String> = [
+		'easy',
+		'hard',
+		'normal'
+	];
 	public var curDifficulty:Int = 1;
+	public var curDifficultyList:Array<String> = [];
+	public var curDifficultyText(get, null):String;
+	public function get_curDifficultyText():String {
+		return curDifficultyList[curDifficulty];
+	}
 
 	public var bg:FlxSprite = new FlxSprite();
 
@@ -257,13 +269,9 @@ class FreeplayState extends MusicBeatState
 
 		if (accepted)
 		{
-			var chartOfSong:String = Highscore.getDifficulty(songs[curSelected].songName.toLowerCase(), curDifficulty);
-
-			trace(chartOfSong);
-
-			PlayState.SONG = Song.loadFromJson(songs[curSelected].songName.toLowerCase(), chartOfSong);
+			PlayState.SONG = Song.loadFromJson(songs[curSelected].songName.toLowerCase(), curDifficultyText);
 			PlayState.isStoryMode = false;
-			PlayState.storyDifficulty = curDifficulty;
+			PlayState.storyDifficulty = curDifficultyText;
 			LoadingState.loadAndSwitchState((songs[curSelected].charSelect ? new CharacterSelectState() : new PlayState()));
 		}
 	}
@@ -273,14 +281,15 @@ class FreeplayState extends MusicBeatState
 		curDifficulty += change;
 
 		if (curDifficulty < 0)
-			curDifficulty = 2;
-		if (curDifficulty > 2)
+			curDifficulty = curDifficultyList.length - 1;
+
+		if (curDifficulty > curDifficultyList.length - 1)
 			curDifficulty = 0;
 
 		#if !switch
-		intendedScore = Highscore.getScore(songs[curSelected].songName, curDifficulty);
+		intendedScore = Highscore.getScore(songs[curSelected].songName, curDifficultyText);
 		#end
-		curChar = Highscore.getChar(songs[curSelected].songName, curDifficulty);
+		curChar = Highscore.getChar(songs[curSelected].songName, curDifficultyText);
 		updateDifficultyText();
 		
 	}
@@ -288,15 +297,24 @@ class FreeplayState extends MusicBeatState
 	function updateDifficultyText()
 	{
 		var stupidBitch = curChar;
-		switch (curDifficulty)
-		{
-			case 0:
-				diffText.text = "EASY" + " - " + stupidBitch.toUpperCase();
-			case 1:
-				diffText.text = 'NORMAL' + " - " + stupidBitch.toUpperCase();
-			case 2:
-				diffText.text = "HARD" + " - " + stupidBitch.toUpperCase();
+		diffText.text = curDifficultyText.toUpperCase() + " - " + stupidBitch.toUpperCase();
+	}
+
+	function getNewDifficultyList() {
+		var newList:Array<String> = Paths.readDir('songs/ingame/' + songs[curSelected].songName.toLowerCase() + '/charts/', ['.json'], true);
+		var bitch:Array<String> = [];
+		for (i in newList) {
+			var n = i.split('/');
+			trace(i);
+			trace(n);
+			i = n[n.length - 1];
+			bitch.push(i); // LITERALLY FUCK YOU
 		}
+		trace(newList);
+		trace(bitch);
+		if (defaultDifficultyList != bitch)
+			curDifficultyList = bitch;
+		else curDifficultyList = ['easy', 'normal', 'hard']; // automatically organize
 	}
 
 	function changeSelection(change:Int = 0)
@@ -310,17 +328,14 @@ class FreeplayState extends MusicBeatState
 		if (curSelected >= songs.length)
 			curSelected = 0;
 
-		if (curDifficulty < 0)
-			curDifficulty = 2;
+		getNewDifficultyList();
+		changeDiff();
 
-		if (curDifficulty > 2)
-			curDifficulty = 0;
-
-		curChar = Highscore.getChar(songs[curSelected].songName, curDifficulty);
+		curChar = Highscore.getChar(songs[curSelected].songName, curDifficultyText);
 		updateDifficultyText();
 
 		#if !switch
-		intendedScore = Highscore.getScore(songs[curSelected].songName, curDifficulty);
+		intendedScore = Highscore.getScore(songs[curSelected].songName, curDifficultyText);
 		#end
 
 		var bullShit:Int = 0;

@@ -42,7 +42,7 @@ class PlayState extends MusicBeatState
 	public static var isStoryMode:Bool = false;
 	public static var storyWeek:Int = 0;
 	public static var storyPlaylist:Array<String> = [];
-	public static var storyDifficulty:Int = 1;
+	public static var storyDifficulty:String = 'normal';
 	public static var weekSong:Int = 0;
 	public static var shits:Int = 0;
 	public static var bads:Int = 0;
@@ -180,7 +180,7 @@ class PlayState extends MusicBeatState
 		misses = 0;
 
 		// Making difficulty text for Discord Rich Presence.
-		storyDifficultyText = CoolUtil.difficultyString();
+		storyDifficultyText = storyDifficulty.charAt(0).toUpperCase() + storyDifficulty.substring(1);
 
 		if (isStoryMode)
 		{
@@ -353,7 +353,7 @@ class PlayState extends MusicBeatState
 
 		
 		kadeEngineWatermark = new FlxText(4, healthBarBG.y + 50, 0,
-		SONG.song + " " + (storyDifficulty == 2 ? "Hard" : storyDifficulty == 1 ? "Normal" : "Easy") + " - " + Main.ENGINE_NAME + ' ' + Main.ENGINE_VERSION, 16);
+		SONG.song + " " + storyDifficultyText + " - " + Main.ENGINE_NAME + ' ' + Main.ENGINE_VERSION, 16);
 		kadeEngineWatermark.setFormat(Paths.font("comic.ttf"), 16, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		kadeEngineWatermark.scrollFactor.set();
 		kadeEngineWatermark.borderSize = 1.25;
@@ -1211,19 +1211,12 @@ class PlayState extends MusicBeatState
 	{
 		var canContinue:Bool = true;
 		scriptPack.callScripts("onNextSong", [canContinue]);
-		var difficulty:String = "normal";
-
-		if (storyDifficulty == 0)
-			difficulty = 'easy';
-
-		if (storyDifficulty == 2)
-			difficulty = 'hard';
 
 		FlxTransitionableState.skipNextTransIn = true;
 		FlxTransitionableState.skipNextTransOut = true;
 		prevCamFollow = camFollow;
 
-		PlayState.SONG = Song.loadFromJson(PlayState.storyPlaylist[0].toLowerCase(), difficulty);
+		PlayState.SONG = Song.loadFromJson(PlayState.storyPlaylist[0].toLowerCase(), storyDifficulty);
 		inst.stop();
 		if (canContinue)
 			LoadingState.loadAndSwitchState(new PlayState());
