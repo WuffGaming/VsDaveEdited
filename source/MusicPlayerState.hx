@@ -260,11 +260,11 @@ class MusicPlayerState extends MusicBeatState
                     currentlyplaying = true;
                     if (songs[curSelected].hasVocals)
                     {
-                        CurVocals = new FlxSound().loadEmbedded(Paths.voices('ingame/' + songs[curSelected].songName + '/song'));
+                        CurVocals = FlxG.sound.load(Paths.voices('ingame/' + PlayState.SONG.song + '/song'));
                     }
                     else
                     {
-                        CurVocals = new FlxSound();
+                        CurVocals = FlxG.sound.list.recycle(FlxSound);
                     }
                     //let both the vocals and the instrumental load before playing
                     FlxG.sound.playMusic(Paths.inst('ingame/' + songs[curSelected].songName + '/song'), 1,true);

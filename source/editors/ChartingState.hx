@@ -302,7 +302,7 @@ class ChartingState extends MusicBeatState
 		FlxG.sound.playMusic(Paths.inst('ingame/' + daSong + '/song'), 0.6);
 
 		// WONT WORK FOR TUTORIAL OR TEST SONG!!! REDO LATER
-		vocals = new FlxSound().loadEmbedded(Paths.voices('ingame/' + daSong + '/song'));
+		vocals = FlxG.sound.load(Paths.voices('ingame/' + PlayState.SONG.song + '/song'));
 		FlxG.sound.list.add(vocals);
 
 		FlxG.sound.music.pause();

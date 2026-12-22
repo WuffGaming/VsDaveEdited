@@ -27,7 +27,8 @@ class PauseSubState extends MusicBeatSubstate
 	{
 		super();
 
-		pauseMusic = new FlxSound().loadEmbedded(Paths.music('breakfast'), true, true);
+		// noob vs pro vs god vs hacker optimization
+		pauseMusic = FlxG.sound.list.recycle(FlxSound).loadAudio(Paths.music('breakfast'), true, true, true);
 		pauseMusic.volume = 0;
 		pauseMusic.play(false, FlxG.random.int(0, Std.int(pauseMusic.length / 2)));
 

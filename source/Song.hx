@@ -24,24 +24,6 @@ typedef SwagSong =
 
 class Song
 {
-	public var song:String;
-	public var notes:Array<SwagSection>;
-	public var bpm:Int;
-	public var needsVoices:Bool = true;
-	public var speed:Float = 1;
-
-	public var player1:String = 'bf';
-	public var player2:String = 'dave';
-	public var gf:String = 'gf';
-	public var stage:String = 'daveHouse';
-
-	public function new(song, notes, bpm)
-	{
-		this.song = song;
-		this.notes = notes;
-		this.bpm = bpm;
-	}
-
 	public static function loadFromJson(folder:String, json:String):SwagSong
 	{
 		var rawJson = Assets.getText(Paths.songJson('ingame/' + folder.toLowerCase() + '/charts/' + json.toLowerCase())).trim();

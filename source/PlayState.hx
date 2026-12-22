@@ -540,8 +540,9 @@ class PlayState extends MusicBeatState
 		previousFrameTime = FlxG.game.ticks;
 		lastReportedPlayheadPosition = 0;
 
-		if (!paused)
-			FlxG.sound.playMusic(Paths.inst('ingame/' + PlayState.SONG.song + '/song'), 1, false);
+		if (FlxG.sound.music != null)
+			FlxG.sound.music.stop();
+		inst.play();
 		vocals.play();
 
 		#if desktop
@@ -558,7 +559,7 @@ class PlayState extends MusicBeatState
 			+ " | Misses: "
 			+ misses, iconRPC);
 		#end
-		FlxG.sound.music.onComplete = endSong;
+		inst.onComplete = endSong;
 	}
 
 	var debugNum:Int = 0;
@@ -574,17 +575,16 @@ class PlayState extends MusicBeatState
 
 
 		if (Assets.exists(Paths.inst('ingame/' + PlayState.SONG.song + '/song')))
-			inst = FlxG.sound.load(Paths.inst('ingame/' + PlayState.SONG.song + '/song'));
+			inst = FlxG.sound.list.recycle(FlxSound).loadAudio(Paths.inst('ingame/' + PlayState.SONG.song + '/song'), true, false, false);
 		else
 			inst = FlxG.sound.list.recycle(FlxSound);
-		FlxG.sound.music = inst;
 		if (SONG.needsVoices && Assets.exists(Paths.voices('ingame/' + PlayState.SONG.song + '/song')))
-			vocals = FlxG.sound.load(Paths.voices('ingame/' + PlayState.SONG.song + '/song'));
+			vocals = FlxG.sound.list.recycle(FlxSound).loadAudio(Paths.voices('ingame/' + PlayState.SONG.song + '/song'), true, false, false);
 		else
 			vocals = FlxG.sound.list.recycle(FlxSound);
 
 		for (i in [inst, vocals]) {
-			FlxG.sound.defaultMusicGroup.add(i);
+			FlxG.sound.list.add(i);
 			i.persist = false;
 		}
 
@@ -743,9 +743,9 @@ class PlayState extends MusicBeatState
 	{
 		if (paused)
 		{
-			if (FlxG.sound.music != null)
+			if (inst != null)
 			{
-				FlxG.sound.music.pause();
+				inst.pause();
 				vocals.pause();
 			}
 
@@ -782,7 +782,7 @@ class PlayState extends MusicBeatState
 		if (paused)
 		{
 			scriptPack.callScripts("onUnpause");
-			if (FlxG.sound.music != null && !startingSong)
+			if (inst != null && !startingSong)
 			{
 				resyncVocals();
 			}
@@ -806,7 +806,7 @@ class PlayState extends MusicBeatState
 						+ songScore
 						+ " | Misses: "
 						+ misses, iconRPC, true,
-						FlxG.sound.music.length
+						inst.length
 						- Conductor.songPosition);
 					#end
 				}
@@ -826,8 +826,8 @@ class PlayState extends MusicBeatState
 	{
 		vocals.pause();
 
-		FlxG.sound.music.play();
-		Conductor.songPosition = FlxG.sound.music.time;
+		inst.play();
+		Conductor.songPosition = inst.time;
 		vocals.time = Conductor.songPosition;
 		vocals.play();
 
@@ -950,7 +950,6 @@ class PlayState extends MusicBeatState
 		}
 		else
 		{
-			// Conductor.songPosition = FlxG.sound.music.time;
 			Conductor.songPosition += FlxG.elapsed * 1000;
 
 			if (!paused)
@@ -967,8 +966,6 @@ class PlayState extends MusicBeatState
 					// trace('MISSED FRAME');
 				}
 			}
-
-			// Conductor.lastSongPos = FlxG.sound.music.time;
 		}
 
 		if (camZooming)
@@ -991,7 +988,7 @@ class PlayState extends MusicBeatState
 				paused = true;
 	
 				vocals.stop();
-				FlxG.sound.music.stop();
+				inst.stop();
 			}
 
 			openSubState(new GameOverSubstate(bfGroup.members[0].getScreenPosition().x, bfGroup.members[0].getScreenPosition().y, bfGroup.members[0].deadForm));
@@ -1169,7 +1166,7 @@ class PlayState extends MusicBeatState
 		if (canEnd) {
 			inCutscene = false;
 			canPause = false;
-			FlxG.sound.music.volume = 0;
+			inst.volume = 0;
 			vocals.volume = 0;
 			if (SONG.validScore)
 			{
@@ -1227,7 +1224,7 @@ class PlayState extends MusicBeatState
 		prevCamFollow = camFollow;
 
 		PlayState.SONG = Song.loadFromJson(PlayState.storyPlaylist[0].toLowerCase(), difficulty);
-		FlxG.sound.music.stop();
+		inst.stop();
 		if (canContinue)
 			LoadingState.loadAndSwitchState(new PlayState());
 	}
@@ -1817,7 +1814,7 @@ class PlayState extends MusicBeatState
 		scriptPack.setScripts("curStep", curStep);
 		scriptPack.callScripts("stepHit", [curStep]);
 
-		if (FlxG.sound.music.time > Conductor.songPosition + 20 || FlxG.sound.music.time < Conductor.songPosition - 20)
+		if (inst.time > Conductor.songPosition + 20 || inst.time < Conductor.songPosition - 20)
 		{
 			resyncVocals();
 		}
@@ -1835,7 +1832,7 @@ class PlayState extends MusicBeatState
 			+ songScore
 			+ " | Misses: "
 			+ misses, iconRPC, true,
-			FlxG.sound.music.length
+			inst.length
 			- Conductor.songPosition);
 		#end
 
