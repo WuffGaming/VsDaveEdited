@@ -76,6 +76,5 @@ class GlobalScripts {
         FlxG.signals.preStateCreate.add(function(state:FlxState){
             globalPack.callScripts('preStateCreate', [state]);
         });
-        
     }
 }

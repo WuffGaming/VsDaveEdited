@@ -77,6 +77,8 @@ class TitleState extends MusicBeatState
 			modding.DaveInterp.init();
 
 			GlobalScripts.init();
+
+			modding.scripting.GlobalClasses.init();
 		}
 
 		titleData = Paths.loadJSON('menu/titleScreen');
