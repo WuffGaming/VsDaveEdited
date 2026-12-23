@@ -20,6 +20,7 @@ import Discord.DiscordClient;
 #end
 
 import story.WeekTitle;
+import dave.DaveSprite;
 
 using StringTools;
 
@@ -37,7 +38,7 @@ class StoryMenuState extends MusicBeatState
 
 	var weekDatas:Array<Dynamic> = [];
 
-	var curWeekSprites:FlxTypedGroup<FlxSprite> = new FlxTypedGroup<FlxSprite>();
+	var curWeekSprites:FlxTypedGroup<DaveSprite> = new FlxTypedGroup<DaveSprite>();
 	var propsCanDance:Bool = true;
 
 	var txtWeekTitle:FlxText;
@@ -176,32 +177,42 @@ class StoryMenuState extends MusicBeatState
 		curWeekSprites.clear();
 
 		for (prop in weekData.props) {
-			var propSprite:FlxSprite = new FlxSprite(prop.position[0], prop.position[1]);
+			var propSprite:DaveSprite = new DaveSprite(prop.position[0], prop.position[1]);
             if (prop.animations != null)
             {
-                var tex:FlxAtlasFrames = Paths.getSparrowAtlas('storyMenus/weekProps/' + prop.path);
-                propSprite.frames = tex;
+                propSprite.loadFrames('storyMenus/weekProps/' + prop.path);
                 if (propSprite.frames != null)
                     for (anim in prop.animations)
-                    {
-                        var frameRate = anim.frameRate == null ? 24 : anim.frameRate;
-                        var looped = anim.looped == null ? true : anim.looped;
+					{
+						var offset = anim.offset == null ? [0,0] : anim.offset;
+						var frameRate = anim.frameRate == null ? 24 : anim.frameRate;
+						var looped = anim.looped == null ? false : anim.looped;
+						var flipx = anim.flipX == null ? false : anim.flipX;
+						var flipy = anim.flipY == null ? false : anim.flipY;
+						var useLabel = anim.label == null ? false : anim.label;
 
-                        if (anim.indices != null)
-                        {
-                            propSprite.animation.addByIndices(anim.name, anim.prefix, anim.indices, "", frameRate, looped, anim.flipX);
-                        }
-                        else
-                        {
-                            propSprite.animation.addByPrefix(anim.name, anim.prefix, frameRate, looped, anim.flipX);
-                        }
-                        if (anim.offset != null)
-                        {
-                            propSprite.x += anim.offset[0];
-                            propSprite.y += anim.offset[1];
-                        }
-                        propSprite.animation.play(anim.name, true);
-                    }
+						if (!propSprite.isAnimate) {
+							if (anim.indices != null)
+								propSprite.animation.addByIndices(anim.name, anim.prefix, anim.indices, "", frameRate, looped, flipx, flipy);
+							else
+								propSprite.animation.addByPrefix(anim.name, anim.prefix, frameRate, looped, flipx, flipy);
+						}
+						else {
+							if (useLabel) {
+								if (anim.indices != null)
+									propSprite.anim.addByFrameLabelIndices(anim.name, anim.prefix, anim.indices, frameRate, looped, flipx, flipy);
+								else
+									propSprite.anim.addByFrameLabel(anim.name, anim.prefix, frameRate, looped, flipx, flipy);
+							}
+							else {
+								if (anim.indices != null)
+									propSprite.anim.addBySymbolIndices(anim.name, anim.prefix, anim.indices, frameRate, looped, flipx, flipy);
+								else
+									propSprite.anim.addBySymbol(anim.name, anim.prefix, frameRate, looped, flipx, flipy);
+							}
+						}
+						propSprite.addOffset(anim.name, offset[0], offset[1]);
+					}
             }
             else
             {
@@ -241,7 +252,7 @@ class StoryMenuState extends MusicBeatState
 	override function beatHit() {
 		super.beatHit();
 		for (prop in curWeekSprites) {
-			if (prop.animation.exists('idle') && propsCanDance) prop.animation.play('idle');
+			if (prop.animation.exists('idle') && propsCanDance) prop.playAnim('idle', false);
 		}
 	}
 

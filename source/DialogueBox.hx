@@ -6,6 +6,7 @@ import haxe.Log;
 import flixel.input.gamepad.lists.FlxBaseGamepadList;
 import flixel.FlxG;
 import flixel.FlxSprite;
+import dave.DaveSprite;
 import flixel.addons.text.FlxTypeText;
 import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.group.FlxSpriteGroup;
@@ -18,7 +19,7 @@ using StringTools;
 
 class DialogueBox extends FlxSpriteGroup
 {
-	var box:FlxSprite;
+	var box:DaveSprite;
 
 	var blackScreen:FlxSprite;
 
@@ -77,7 +78,7 @@ class DialogueBox extends FlxSpriteGroup
 		var boxOffset = boxData.offset;
 		if (boxOffset == null)
 			boxOffset = [0, 0];
-		box = new FlxSprite(-20 + boxOffset[0], 400 + boxOffset[1]);
+		box = new DaveSprite(-20 + boxOffset[0], 400 + boxOffset[1]);
 		box.frames = Paths.getSparrowAtlas('ui/dialogue/boxes/' + boxData.sprite);
 		box.setGraphicSize(Std.int(box.width / textBoxSizeFix));
 		box.updateHitbox();
@@ -85,19 +86,34 @@ class DialogueBox extends FlxSpriteGroup
 		if (boxData.animations != null) {
 			for (anim in boxData.animations)
 			{
+				var offset = anim.offset == null ? [0,0] : anim.offset;
 				var frameRate = anim.frameRate == null ? 24 : anim.frameRate;
 				var looped = anim.looped == null ? false : anim.looped;
 				var flipx = anim.flipX == null ? false : anim.flipX;
 				var flipy = anim.flipY == null ? false : anim.flipY;
+				var useLabel = anim.label == null ? false : anim.label;
 
-				if (anim.indices != null)
-				{
-					box.animation.addByIndices(anim.name, anim.prefix, anim.indices, "", frameRate, looped, flipx, flipy);
+				if (!box.isAnimate) {
+					if (anim.indices != null)
+						box.animation.addByIndices(anim.name, anim.prefix, anim.indices, "", frameRate, looped, flipx, flipy);
+					else
+						box.animation.addByPrefix(anim.name, anim.prefix, frameRate, looped, flipx, flipy);
 				}
-				else
-				{
-					box.animation.addByPrefix(anim.name, anim.prefix, frameRate, looped, flipx, flipy);
+				else {
+					if (useLabel) {
+						if (anim.indices != null)
+							box.anim.addByFrameLabelIndices(anim.name, anim.prefix, anim.indices, frameRate, looped, flipx, flipy);
+						else
+							box.anim.addByFrameLabel(anim.name, anim.prefix, frameRate, looped, flipx, flipy);
+					}
+					else {
+						if (anim.indices != null)
+							box.anim.addBySymbolIndices(anim.name, anim.prefix, anim.indices, frameRate, looped, flipx, flipy);
+						else
+							box.anim.addBySymbol(anim.name, anim.prefix, frameRate, looped, flipx, flipy);
+					}
 				}
+				box.addOffset(anim.name, offset[0], offset[1]);
 			}
 		}
 		else
@@ -123,7 +139,7 @@ class DialogueBox extends FlxSpriteGroup
 		curPortrait.visible = false;
 		add(curPortrait);
 
-		box.animation.play('open');
+		box.playAnim('open', true);
 		box.setGraphicSize(Std.int(box.width * PlayState.daPixelZoom * 0.9));
 		box.updateHitbox();
 		add(box);
@@ -157,7 +173,7 @@ class DialogueBox extends FlxSpriteGroup
 		{
 			if (box.animation.curAnim.name == 'open' && box.animation.curAnim.finished)
 			{
-				box.animation.play('idle');
+				box.playAnim('idle', true);
 				dialogueOpened = true;
 			}
 		}

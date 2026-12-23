@@ -133,7 +133,7 @@ class Character extends DaveSprite
 							this.anim.addBySymbol(anim.name, anim.prefix, frameRate, looped, flipx, flipy);
 					}
 				}
-				addOffset(anim.name, anim.offset[0], anim.offset[1]);
+				addOffset(anim.name, offset[0], offset[1]);
 			}
 		}
 		else {

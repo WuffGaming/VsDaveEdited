@@ -91,7 +91,7 @@ class Stage extends FlxGroup {
                                     propSprite.anim.addBySymbol(anim.name, anim.prefix, frameRate, looped, flipx, flipy);
                             }
                         }
-                        propSprite.addOffset(anim.name, anim.offset[0], anim.offset[1]);
+                        propSprite.addOffset(anim.name, offset[0], offset[1]);
                     }
             }
             else

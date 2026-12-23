@@ -410,7 +410,7 @@ class PlayState extends MusicBeatState
 			i.callScripts("postCreate");
 	}
 
-	function startDialogue(?dialogueBox:DialogueBox, isStart:Bool = true):Void
+	public function startDialogue(?dialogueBox:DialogueBox, isStart:Bool = true):Void
 	{
 		scriptPack.callScripts("onStartDialogue", [dialogueBox, isStart]);
 		inCutscene = true;
@@ -446,7 +446,7 @@ class PlayState extends MusicBeatState
 	var startTimer:FlxTimer;
 	var perfectMode:Bool = false;
 
-	function startCountdown():Void
+	public dynamic function startCountdown():Void
 	{
 		scriptPack.callScripts("onCountdown");
 		inCutscene = false;
@@ -564,7 +564,7 @@ class PlayState extends MusicBeatState
 
 	var debugNum:Int = 0;
 
-	private function generateSong(dataPath:String):Void
+	function generateSong(dataPath:String):Void
 	{
 		// FlxG.log.add(ChartParser.parse());
 
@@ -666,12 +666,12 @@ class PlayState extends MusicBeatState
 		generatedMusic = true;
 	}
 
-	function sortByShit(Obj1:Note, Obj2:Note):Int
+	public function sortByShit(Obj1:Note, Obj2:Note):Int
 	{
 		return FlxSort.byValues(FlxSort.ASCENDING, Obj1.strumTime, Obj2.strumTime);
 	}
 
-	private function generateStaticArrows(player:Int):Void
+	public dynamic function generateStaticArrows(player:Int):Void
 	{
 		scriptPack.callScripts("onGenerateStaticArrows", [player]);
 		for (i in 0...4)
@@ -822,7 +822,7 @@ class PlayState extends MusicBeatState
 		super.closeSubState();
 	}
 
-	function resyncVocals():Void
+	public function resyncVocals():Void
 	{
 		vocals.pause();
 
@@ -851,7 +851,7 @@ class PlayState extends MusicBeatState
 	var startedCountdown:Bool = false;
 	var canPause:Bool = true;
 
-	function truncateFloat(number:Float, precision:Int):Float
+	public function truncateFloat(number:Float, precision:Int):Float
 	{
 		var num = number;
 		num = num * Math.pow(10, precision);
@@ -1088,7 +1088,7 @@ class PlayState extends MusicBeatState
 		scriptPack.callScripts("postUpdate", [elapsed]);
 	}
 
-	public function switchDad(char:String, x:Float = 100, y:Float = 100, reposition:Bool = true)
+	public dynamic function switchDad(char:String, x:Float = 100, y:Float = 100, reposition:Bool = true)
 	{
 		if (dad != null)
 			remove(dad);
@@ -1102,7 +1102,7 @@ class PlayState extends MusicBeatState
 		hookToChar(dad.curCharacter, dad);
 	}
 
-	public function switchBf(char:String, x:Float = 100, y:Float = 100, reposition:Bool = true)
+	public dynamic function switchBf(char:String, x:Float = 100, y:Float = 100, reposition:Bool = true)
 	{
 		if (boyfriend != null)
 			remove(boyfriend);
@@ -1116,7 +1116,7 @@ class PlayState extends MusicBeatState
 		hookToChar(boyfriend.curCharacter, boyfriend);
 	}
 
-	public function switchGf(char:String, x:Float = 100, y:Float = 100, reposition:Bool = true)
+	public dynamic function switchGf(char:String, x:Float = 100, y:Float = 100, reposition:Bool = true)
 	{
 		if (gf != null)
 			remove(gf);
@@ -1130,7 +1130,7 @@ class PlayState extends MusicBeatState
 		hookToChar(gf.curCharacter, gf);
 	}
 
-	public function ZoomCam(focusondad:Bool):Void
+	public dynamic function ZoomCam(focusondad:Bool):Void
 	{
 		scriptPack.callScripts("onZoomCam", [focusondad]);
 		var bfplaying:Bool = false;
@@ -1159,7 +1159,7 @@ class PlayState extends MusicBeatState
 		scriptPack.callScripts("postZoomCam", [focusondad]);
 	}
 
-	function endSong():Void
+	public function endSong():Void
 	{
 		var canEnd:Bool = true;
 		scriptPack.callScripts("onEndSong", [canEnd]);
@@ -1207,7 +1207,7 @@ class PlayState extends MusicBeatState
 
 	var endingSong:Bool = false;
 
-	function nextSong()
+	public function nextSong()
 	{
 		var canContinue:Bool = true;
 		scriptPack.callScripts("onNextSong", [canContinue]);
@@ -1221,7 +1221,7 @@ class PlayState extends MusicBeatState
 		if (canContinue)
 			LoadingState.loadAndSwitchState(new PlayState());
 	}
-	private function popUpScore(strumtime:Float, notedata:Int):Void
+	public function popUpScore(strumtime:Float, notedata:Int):Void
 	{
 		var noteDiff:Float = Math.abs(strumtime - Conductor.songPosition);
 		vocals.volume = 1;
@@ -1931,7 +1931,7 @@ class PlayState extends MusicBeatState
 		}
 	}
 
-	public function updateIcons()
+	public dynamic function updateIcons()
 	{
 		var cancelled:Bool = false;
 		scriptPack.callScripts("onUpdateIcons", [cancelled]);
