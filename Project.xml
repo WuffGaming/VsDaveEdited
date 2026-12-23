@@ -79,8 +79,19 @@
 	
     <haxeflag name="--macro" value="addMetadata('@:nullSafety(Off)', 'hxvlc.openfl.Video')"/>
 
-    <haxeflag name="--macro" value="include('flixel', true, ['flixel.addons.nape.*','flixel.addons.editors.*','flixel.addons.tile.FlxRayCastTilemap','flixel.system.macros'])" />
-    
+	<haxeflag name="--macro" value="include('flixel', true, [ 'flixel.addons.editors.spine.*', 'flixel.addons.nape.*', 'flixel.system.macros.*', 'flixel.addons.tile.FlxRayCastTilemap' ])"/>
+	<haxeflag name="--macro" value="include('openfl')"/>
+	<haxeflag name="--macro" value="include('lime', true, ['lime.tools.*', 'lime._internal.*'])"/>
+	<haxeflag name="--macro" value="include('animate')"/>
+
+	<haxeflag name="--macro" value="addMetadata('@:build(insanity.macro.Patcher.patch())', 'flixel')"/>
+	<haxeflag name="--macro" value="addMetadata('@:build(insanity.macro.Patcher.patch(true))', 'flixel.group')"/>
+	<haxeflag name="--macro" value="addMetadata('@:build(insanity.macro.Patcher.patch(true))', 'flixel.effects')"/>
+
+	<haxeflag name="--macro" value="addGlobalMetadata('', '@:build(insanity.macro.ScriptableMacro.buildScriptable([], [], (cls) ->{return true;}, true, false))')"/>
+
+	<haxeflag name="--macro" value="addGlobalMetadata('', '@:build(insanity.macro.AbstractMacro.build())')"/>
+
     <haxeflag name="-dce no" />
 
 	<!-- ______________________________ Haxedefines _____________________________ -->
@@ -99,7 +110,7 @@
 
     <!--For haxe 4.3.0 and newer disables warnings-->
     <haxedef name="no-deprecation-warnings"/>
-
+	
 	<!--Enable this for Nape release builds for a serious peformance improvement-->
 	<!--
 	<haxedef name="NAPE_RELEASE_BUILD" unless="debug" /> 
@@ -123,6 +134,7 @@
     </section>
 
 	<haxedef name="lime_disable_assets_version"/> 
+
 	<haxedef name="openfl-enable-handle-error"/> 
 
 	<!-- _________________________________ Custom _______________________________ -->
@@ -133,9 +145,5 @@
 	<icon path="art/icon32.png" size='32'/>
 	<icon path="art/icon64.png" size='64'/>
 	<icon path="art/iconOG.png" />
-
-
-	<!-- <haxedef name="SKIP_TO_PLAYSTATE" if="debug" /> -->
-	<haxedef name="NG_LOGIN" if="newgrounds" />
 	
 </project>
