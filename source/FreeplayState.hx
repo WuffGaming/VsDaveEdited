@@ -314,7 +314,7 @@ class FreeplayState extends MusicBeatState
 		trace(bitch);
 		if (defaultDifficultyList != bitch)
 			curDifficultyList = bitch;
-		else curDifficultyList = ['easy', 'normal', 'hard']; // automatically organize
+		else curDifficultyList = ['hard', 'normal', 'easy']; // automatically organize
 	}
 
 	function changeSelection(change:Int = 0)

@@ -146,7 +146,6 @@ class StoryMenuState extends MusicBeatState
 
 		sprDifficulty = new FlxSprite(leftArrow.x + 55, leftArrow.y - 10);
 		sprDifficulty.loadGraphic(Paths.image('storyMenus/difficulties/easy'));
-		changeDifficulty();
 
 		difficultySelectors.add(sprDifficulty);
 
@@ -157,6 +156,8 @@ class StoryMenuState extends MusicBeatState
 		rightArrow.flipX = true;
 		rightArrow.animation.play('idle');
 		difficultySelectors.add(rightArrow);
+
+		changeDifficulty();
 
 		txtTracklist = new FlxText(FlxG.width * 0.05, weekBackground.x + weekBackground.height + 100, 0, "Tracks", 32);
 		txtTracklist.alignment = CENTER;
@@ -344,6 +345,9 @@ class StoryMenuState extends MusicBeatState
 	function updateDifficultySprite()
 	{
 		sprDifficulty.loadGraphic(Paths.image('storyMenus/difficulties/' + curDifficultyText));
+		sprDifficulty.updateHitbox();
+
+		rightArrow.x = sprDifficulty.x + sprDifficulty.width + 5;
 	}
 
 	function getNewDifficultyList() {
@@ -360,7 +364,7 @@ class StoryMenuState extends MusicBeatState
 		trace(bitch);
 		if (defaultDifficultyList != bitch)
 			curDifficultyList = bitch;
-		else curDifficultyList = ['easy', 'normal', 'hard']; // automatically organize
+		else curDifficultyList = ['hard', 'normal', 'easy']; // automatically organize
 	}
 
 	function changeDifficulty(change:Int = 0):Void
