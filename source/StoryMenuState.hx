@@ -157,8 +157,6 @@ class StoryMenuState extends MusicBeatState
 		rightArrow.animation.play('idle');
 		difficultySelectors.add(rightArrow);
 
-		changeDifficulty();
-
 		txtTracklist = new FlxText(FlxG.width * 0.05, weekBackground.x + weekBackground.height + 100, 0, "Tracks", 32);
 		txtTracklist.alignment = CENTER;
 		txtTracklist.setFormat(Paths.font("vcr.ttf"), 32);
@@ -167,7 +165,7 @@ class StoryMenuState extends MusicBeatState
 		add(scoreText);
 		add(txtWeekTitle);
 
-		updateText();
+		changeWeek();
 
 		super.create();
 	}
@@ -348,6 +346,10 @@ class StoryMenuState extends MusicBeatState
 		sprDifficulty.updateHitbox();
 
 		rightArrow.x = sprDifficulty.x + sprDifficulty.width + 5;
+
+		// only make these visible if there r difficulties LOL
+		if (curDifficultyList.length <= 1) leftArrow.visible = rightArrow.visible = false;
+		else leftArrow.visible = rightArrow.visible = true;
 	}
 
 	function getNewDifficultyList() {
