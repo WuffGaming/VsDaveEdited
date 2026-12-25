@@ -18,6 +18,8 @@ import lime.app.Application;
 import Discord.DiscordClient;
 #end
 
+import dave.DaveSprite;
+
 using StringTools;
 
 class MainMenuState extends MusicBeatState
@@ -82,8 +84,6 @@ class MainMenuState extends MusicBeatState
 		menuItems = new FlxTypedGroup<FlxSprite>();
 		add(menuItems);
 
-		var tex = Paths.getSparrowAtlas('mainMenu/FNF_main_menu_assets');
-
 		camFollow = new FlxObject(0, 0, 1, 1);
 		add(camFollow);
 
@@ -92,8 +92,8 @@ class MainMenuState extends MusicBeatState
 		camFollow.setPosition(640, 150.5);
 		for (i in 0...optionShit.length)
 		{
-			var menuItem:FlxSprite = new FlxSprite(0, FlxG.height * 1.6);
-			menuItem.frames = tex;
+			var menuItem:DaveSprite = new DaveSprite(0, FlxG.height * 1.6);
+			menuItem.loadFrames('mainMenu/menuAssets/${optionShit[i]}');
 			menuItem.animation.addByPrefix('idle', optionShit[i] + " basic", 24);
 			menuItem.animation.addByPrefix('selected', optionShit[i] + " white", 24);
 			menuItem.animation.play('idle');
@@ -199,8 +199,8 @@ class MainMenuState extends MusicBeatState
 										trace("Freeplay Menu Selected");
 									case 'options':
 										FlxG.switchState(()->new options.OptionsMenu());
-									case 'ost':
-										FlxG.switchState(()->new MusicPlayerState());
+									case 'extras':
+										FlxG.switchState(()->new ExtrasMenuState());
 									case 'credits':
 										FlxG.switchState(()->new CreditsMenuState());
 								}

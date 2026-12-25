@@ -18,6 +18,8 @@ import lime.app.Application;
 import Discord.DiscordClient;
 #end
 
+import dave.DaveSprite;
+
 using StringTools;
 
 class ExtrasMenuState extends MusicBeatState
@@ -84,8 +86,8 @@ class ExtrasMenuState extends MusicBeatState
 		camFollow.setPosition(640, 150.5);
 		for (i in 0...optionShit.length)
 		{
-			var menuItem:FlxSprite = new FlxSprite(0, FlxG.height * 1.6);
-			menuItem.frames = tex;
+			var menuItem:DaveSprite = new DaveSprite(0, FlxG.height * 1.6);
+			menuItem.loadFrames('mainMenu/menuAssets/${optionShit[i]}');
 			menuItem.animation.addByPrefix('idle', optionShit[i] + " basic", 24);
 			menuItem.animation.addByPrefix('selected', optionShit[i] + " white", 24);
 			menuItem.animation.play('idle');
