@@ -10,9 +10,10 @@ class HModulePack extends Environment {
         for(path in modulePaths)
 		{
 			if (Assets.exists(path)) {
-				var newModule:HModule = new HModule(Assets.getText(path), path, ['']);
+				var pack:Array<String> = path.replace('assets/classes/', '').replace('.hx', '').replace('.hxc', '').split('/');
+				var newModule:HModule = new HModule(Assets.getText(path), path, pack);
 				addModule(newModule);
-				trace('loaded module $path');
+				#if debug trace('loaded module $path'); #end
 			}
 			#if debug 
 			else

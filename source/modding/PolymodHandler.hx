@@ -4,6 +4,9 @@ import polymod.fs.ZipFileSystem;
 import polymod.format.ParseRules.TextFileFormat;
 import polymod.Polymod;
 import modding.PolymodErrorHandler;
+#if debug 
+import polymod.backends.PolymodAssets.PolymodAssetType;
+#end
 
 /**
  * A class for interacting with Polymod, the atomic modding framework for Haxe.
@@ -233,16 +236,5 @@ class PolymodHandler
 	{
 		var modIds:Array<String> = [for (i in getAllMods()) i.id];
 		return modIds;
-	}
-
-	/**
-	 * Clear and reload from disk all data assets.
-	 * Useful for "hot reloading" for fast iteration!
-	 */
-	public static function forceReloadAssets():Void
-	{
-		Polymod.clearScripts();
-		modding.PolymodHandler.loadMods();
-		Polymod.registerAllScriptClasses();
 	}
 }

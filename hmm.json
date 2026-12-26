@@ -96,10 +96,10 @@
       "url": "https://github.com/FunkinCrew/openfl"
     },
     {
-      "name": "polymod",
+      "name": "polymod-dave",
       "type": "git",
-      "ref": "f012e371b66056576e16d99ecb5478187765b996",
-      "url": "https://github.com/FunkinCrew/polymod"
+      "ref": "f6530e1820ed6816b29ade5e99a752b5aec73cd4",
+      "url": "https://github.com/WuffGaming/polymod-dave"
     },
     {
       "name": "thx.core",

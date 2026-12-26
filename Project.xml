@@ -70,7 +70,7 @@
 	<haxelib name="hxvlc" if="desktop || android" />
 	<haxelib name="funkin.vis"/>
     <haxelib name="grig.audio"/>
-	<haxelib name="polymod"/>
+	<haxelib name="polymod-dave"/>
 	<haxelib name="hscript-insanity"/>
 	<haxelib name="hxdiscord_rpc" if="desktop"/>
 	<setenv name="next" />
@@ -90,7 +90,7 @@
 	<haxeflag name="--macro" value="addMetadata('@:build(insanity.macro.Patcher.patch(true))', 'flixel.group')"/>
 	<haxeflag name="--macro" value="addMetadata('@:build(insanity.macro.Patcher.patch(true))', 'flixel.effects')"/>
 
-	<haxeflag name="--macro" value="addGlobalMetadata('', '@:build(insanity.macro.ScriptableMacro.buildScriptable())')"/>
+	<!--<haxeflag name="--macro" value="addGlobalMetadata('', '@:build(insanity.macro.ScriptableMacro.buildScriptable())')"/>-->
 
 	<haxeflag name="--macro" value="addGlobalMetadata('', '@:build(insanity.macro.AbstractMacro.build())')"/>
     
