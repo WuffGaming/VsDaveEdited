@@ -92,7 +92,7 @@ class Note extends DaveSprite
 		antialiasing = true;
 
 		noteID = noteData;
-		playAnim('scroll', true);
+		animation.play('scroll');
 
 		// we make sure its downscroll and its a SUSTAIN NOTE (aka a trail, not a note)
 		// and flip it so it doesn't look weird.
@@ -107,20 +107,18 @@ class Note extends DaveSprite
 
 			x += width / 2;
 
-			playAnim('holdend', true);
+			animation.play('holdend');
+
+			updateHitbox();
 
 			x -= width / 2;
 
 			if (prevNote.isSustainNote)
 			{
-				playAnim('hold', true);
-
+				prevNote.animation.play('hold');
 				prevNote.antialiasing = false;
 				if (prevNote.antialiasing) prevNote.gapFix = 1;
 			}
-
-			updateHitbox();
-
 			if (animation.curAnim.name.endsWith('end')) updateSustainLength();
 		}
 	}

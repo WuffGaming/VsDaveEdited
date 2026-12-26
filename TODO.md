@@ -1,7 +1,6 @@
 TODO:
 
 - actually fix hold notes being slightly disconnected from notes
-- fix ost menu and make it data driven
 - go through all of the songs and see if they work
 
 STUFF I WANT TO DO BUT IT ISN'T PRIORITY:

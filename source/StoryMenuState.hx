@@ -373,7 +373,7 @@ class StoryMenuState extends MusicBeatState
 		}
 		if (defaultDifficultyList != bitch)
 			curDifficultyList = bitch;
-		else curDifficultyList = ['hard', 'normal', 'easy']; // automatically organize
+		else curDifficultyList = ['easy', 'normal', 'hard']; // automatically organize
 	}
 
 	function changeDifficulty(change:Int = 0):Void
