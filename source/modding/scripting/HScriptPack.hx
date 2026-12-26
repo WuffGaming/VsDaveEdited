@@ -13,7 +13,7 @@ class HScriptPack extends FlxGroup {
 			if (Assets.exists(path)) {
 				var newScript:HScript = new HScript(Assets.getText(path), path);
 				loadedScripts.push(newScript);
-				trace('loaded $path');
+				#if debug trace('loaded $path'); #end
 			}
 			#if debug 
 			else

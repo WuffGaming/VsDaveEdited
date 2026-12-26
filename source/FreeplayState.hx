@@ -305,13 +305,9 @@ class FreeplayState extends MusicBeatState
 		var bitch:Array<String> = [];
 		for (i in newList) {
 			var n = i.split('/');
-			trace(i);
-			trace(n);
 			i = n[n.length - 1];
 			bitch.push(i); // LITERALLY FUCK YOU
 		}
-		trace(newList);
-		trace(bitch);
 		if (defaultDifficultyList != bitch)
 			curDifficultyList = bitch;
 		else curDifficultyList = ['hard', 'normal', 'easy']; // automatically organize

@@ -33,7 +33,7 @@ class MusicPlayerState extends MusicBeatState
     private var grpSongs:FlxTypedGroup<Alphabet>;
     private var iconArray:Array<HealthIcon> = [];
     var curSelected:Int = 0;
-    var CurVocals:FlxSound;
+    var vocals:FlxSound;
     var currentlyplaying:Bool = false;
     public var playdist:Float = 0;
     var bg:FlxSprite;
@@ -51,6 +51,7 @@ class MusicPlayerState extends MusicBeatState
         var initSonglist = CoolUtil.coolTextFile(Paths.txt('djSonglist')); //ah yeah dj song list
         for (i in 0...initSonglist.length)
         {
+            if (initSonglist[i].startsWith('//') || initSonglist[i] == null || initSonglist[i] == '' ) continue; // i added comments just so it wouldn't fuck upppp
             var splitstring:Array<String> = initSonglist[i].split(",");
 
             songs.push(new PlaySongMetadata(splitstring[1], splitstring[0] == "external", splitstring[2],splitstring[3] == "bad",true));
@@ -91,7 +92,7 @@ class MusicPlayerState extends MusicBeatState
         }
 
         //create hp bar for pico funny
-        healthBarBG = new FlxSprite(0, 50).loadGraphic(Paths.image('healthBar'));
+        healthBarBG = new FlxSprite(0, 50).loadGraphic(Paths.image('ui/game/healthBar'));
 		healthBarBG.screenCenter(X);
 		healthBarBG.scrollFactor.set();
 		add(healthBarBG);
@@ -114,7 +115,7 @@ class MusicPlayerState extends MusicBeatState
 		barText.scrollFactor.set();
 		add(barText);
 
-        HideBar();
+        hideBar();
 
         super.create();
     }
@@ -184,17 +185,17 @@ class MusicPlayerState extends MusicBeatState
         {
             if (leftP)
             {
-                if (CurVocals != null)
+                if (vocals != null)
                 {
-                    CurVocals.time -= 5000;
+                    vocals.time -= 5000;
                 }
                 FlxG.sound.music.time -= 5000;
             }
             if (rightP)
             {
-                if (CurVocals != null)
+                if (vocals != null)
                 {
-                    CurVocals.time += 5000;
+                    vocals.time += 5000;
                 }
                 FlxG.sound.music.time += 5000;
             }
@@ -211,12 +212,12 @@ class MusicPlayerState extends MusicBeatState
                 DiscordClient.changePresence('In The OST Menu', null);
                 #end
                 
-                if (CurVocals != null)
+                if (vocals != null)
                 {
-                    CurVocals.stop();
-                    FlxG.sound.list.remove(CurVocals);
+                    vocals.stop();
+                    FlxG.sound.list.remove(vocals);
                 }
-                HideBar();
+                hideBar();
                 FlxG.sound.music.stop();
                 currentlyplaying = false;
                 FlxG.sound.playMusic(Paths.music('freakyMenu'));
@@ -236,13 +237,8 @@ class MusicPlayerState extends MusicBeatState
                     bullShit++;
 
                     item.alpha = 0.6;
-                    // item.setGraphicSize(Std.int(item.width * 0.8));
-
                     if (item.targetY == 0)
-                    {
                        item.alpha = 1;
-                     // item.setGraphicSize(Std.int(item.width));
-                    }
                 }
             }
             else
@@ -254,23 +250,20 @@ class MusicPlayerState extends MusicBeatState
         {
             if (currentlyplaying == false)
             {
-                ShowBar(songs[curSelected].songCharacter);
+                showBar(songs[curSelected].songCharacter);
                 if (!songs[curSelected].ExternalSong)
                 {
                     currentlyplaying = true;
-                    if (songs[curSelected].hasVocals)
-                    {
-                        CurVocals = FlxG.sound.load(Paths.voices('ingame/' + PlayState.SONG.song + '/song'));
-                    }
-                    else
-                    {
-                        CurVocals = FlxG.sound.list.recycle(FlxSound);
-                    }
+					if (songs[curSelected].hasVocals)
+						vocals = FlxG.sound.load(Paths.voices('ingame/' + songs[curSelected].songName + '/song'));
+					else
+						vocals = FlxG.sound.list.recycle(FlxSound);
+                    
                     //let both the vocals and the instrumental load before playing
                     FlxG.sound.playMusic(Paths.inst('ingame/' + songs[curSelected].songName + '/song'), 1,true);
-                    CurVocals.looped = true; //this assumes the vocal length is the same as the instrumental, which is also bad
-                    CurVocals.play();
-                    FlxG.sound.list.add(CurVocals);
+                    vocals.looped = true; //this assumes the vocal length is the same as the instrumental, which is also bad
+                    vocals.play();
+                    FlxG.sound.list.add(vocals);
                 }
                 else
                 {
@@ -316,41 +309,26 @@ class MusicPlayerState extends MusicBeatState
 
     }
 
-    function HideBar()
+    function hideBar()
     {
-        FlxTween.tween(iconP1, {alpha: 0}, 0.15);
-        FlxTween.tween(iconP2, {alpha: 0}, 0.15);
-        FlxTween.tween(barText, {alpha: 0}, 0.15);
-        FlxTween.tween(healthBar, {alpha: 0}, 0.15);
-        FlxTween.tween(healthBarBG, {alpha: 0}, 0.15);
-        new FlxTimer().start(0.15, function(bitchFuckAssDickCockBalls:FlxTimer)
-        {
-            iconP1.visible = false;
-            iconP2.visible = false;
-            barText.visible = false;
-            healthBar.visible = false;
-            healthBarBG.visible = false;
-        });
+        for(i in [iconP1, iconP2, barText, healthBar, healthBarBG]) {
+            FlxTween.cancelTweensOf(i);
+            i.alpha = 1;
+            FlxTween.tween(i, {alpha: 0}, 0.15, {onComplete: function(t:FlxTween) {
+                i.visible = false;
+            }});
+        }
     }
 
-    function ShowBar(char:String)
+    function showBar(char:String)
     {
-        iconP1.alpha = 0;
-        iconP2.alpha = 0;
-        barText.alpha = 0;
-        healthBar.alpha = 0;
-        healthBarBG.alpha = 0;
-        iconP1.visible = true;
-        iconP2.animation.play(char);
-        iconP2.visible = true;
-        barText.visible = true;
-        healthBar.visible = true;
-        healthBarBG.visible = true;
-        FlxTween.tween(iconP1, {alpha: 1}, 0.15);
-        FlxTween.tween(iconP2, {alpha: 1}, 0.15);
-        FlxTween.tween(barText, {alpha: 1}, 0.15);
-        FlxTween.tween(healthBar, {alpha: 1}, 0.15);
-        FlxTween.tween(healthBarBG, {alpha: 1}, 0.15);
+        for(i in [iconP1, iconP2, barText, healthBar, healthBarBG]) {
+            FlxTween.cancelTweensOf(i);
+            i.alpha = 0;
+            i.visible = true;
+            FlxTween.tween(i, {alpha: 1}, 0.15);
+        }
+        iconP2.changeIcon(char);
     }
 
 

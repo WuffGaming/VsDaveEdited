@@ -194,14 +194,13 @@ class ExtrasMenuState extends MusicBeatState
 								FlxFlicker.flicker(spr, 1, 0.06, false, false, function(flick:FlxFlicker)
 								{
 									var daChoice:String = optionShit[curSelected];
+									#if debug trace(daChoice); #end
 									switch (daChoice)
 									{
 										case 'story mode':
 											FlxG.switchState(()->new StoryMenuState());
-											trace("Story Menu Selected");
 										case 'freeplay':
 											FlxG.switchState(()->new FreeplayState());
-											trace("Freeplay Menu Selected");
 										case 'options':
 											FlxG.switchState(()->new options.OptionsMenu());
 										case 'ost':

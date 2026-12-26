@@ -63,42 +63,36 @@ class Note extends DaveSprite
 		var style:String = 'default';
 		if (PlayState.instance != null)
 			style = musthit ? PlayState.boyfriend.noteStyle : PlayState.dad.noteStyle;
-		var dumbasspath:String = 'ui/game/notes/' + style;
-		loadFrames(dumbasspath);
 
-		animation.addByPrefix('greenScroll', 'green0');
-		animation.addByPrefix('redScroll', 'red0');
-		animation.addByPrefix('blueScroll', 'blue0');
-		animation.addByPrefix('purpleScroll', 'purple0');
+		if (Assets.exists('ui/game/notes/' + style))
+			loadFrames('ui/game/notes/' + style);
+		else loadFrames('ui/game/notes/default');
 
-		animation.addByPrefix('purpleholdend', 'pruple end hold');
-		animation.addByPrefix('greenholdend', 'green hold end');
-		animation.addByPrefix('redholdend', 'red hold end');
-		animation.addByPrefix('blueholdend', 'blue hold end');
-
-		animation.addByPrefix('purplehold', 'purple hold piece');
-		animation.addByPrefix('greenhold', 'green hold piece');
-		animation.addByPrefix('redhold', 'red hold piece');
-		animation.addByPrefix('bluehold', 'blue hold piece');
+		switch (noteData % 4) {
+			case 0:
+				animation.addByPrefix('scroll', 'purple0');
+				animation.addByPrefix('hold', 'purple hold piece');
+				animation.addByPrefix('holdend', 'pruple end hold');
+			case 1:
+				animation.addByPrefix('scroll', 'blue0');
+				animation.addByPrefix('hold', 'blue hold piece');
+				animation.addByPrefix('holdend', 'blue hold end');
+			case 2:
+				animation.addByPrefix('scroll', 'green0');
+				animation.addByPrefix('hold', 'green hold piece');
+				animation.addByPrefix('holdend', 'green hold end');
+			case 3:
+				animation.addByPrefix('scroll', 'red0');
+				animation.addByPrefix('hold', 'red hold piece');
+				animation.addByPrefix('holdend', 'red hold end');
+		}
 
 		setGraphicSize(Std.int(width * 0.7));
 		updateHitbox();
 		antialiasing = true;
 
 		noteID = noteData;
-		switch (noteData)
-		{
-			case 0:
-				animation.play('purpleScroll');
-			case 1:
-				animation.play('blueScroll');
-			case 2:
-				animation.play('greenScroll');
-			case 3:
-				animation.play('redScroll');
-		}
-
-		// trace(prevNote);
+		playAnim('scroll', true);
 
 		// we make sure its downscroll and its a SUSTAIN NOTE (aka a trail, not a note)
 		// and flip it so it doesn't look weird.
@@ -113,38 +107,20 @@ class Note extends DaveSprite
 
 			x += width / 2;
 
-			switch (noteData)
-			{
-				case 2:
-					animation.play('greenholdend');
-				case 3:
-					animation.play('redholdend');
-				case 1:
-					animation.play('blueholdend');
-				case 0:
-					animation.play('purpleholdend');
-			}
-
-			updateHitbox();
+			playAnim('holdend', true);
 
 			x -= width / 2;
 
 			if (prevNote.isSustainNote)
 			{
-				switch (prevNote.noteData)
-				{
-					case 0:
-						prevNote.animation.play('purplehold');
-					case 1:
-						prevNote.animation.play('bluehold');
-					case 2:
-						prevNote.animation.play('greenhold');
-					case 3:
-						prevNote.animation.play('redhold');
-				}
+				playAnim('hold', true);
+
 				prevNote.antialiasing = false;
 				if (prevNote.antialiasing) prevNote.gapFix = 1;
 			}
+
+			updateHitbox();
+
 			if (animation.curAnim.name.endsWith('end')) updateSustainLength();
 		}
 	}

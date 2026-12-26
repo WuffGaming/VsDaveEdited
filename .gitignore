@@ -2,5 +2,3 @@ export/
 .vscode/
 APIStuff.hx
 .haxelib/
-mods/
-!mods/daveandbambi
