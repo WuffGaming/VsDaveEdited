@@ -18,7 +18,7 @@
 	<!-- ____________________________ Window Settings ___________________________ -->
 
 	<!--These window settings apply to all targets-->
-	<window width="1280" height="720" fps="144" background="#000000" hardware="true" vsync="false" />
+	<window width="1280" height="720" fps="144" background="#000000" hardware="true" vsync="false" allow-high-dpi="true"/>
 
 	<!--HTML5-specific-->
 	<window if="html5" resizable="true" />
@@ -58,23 +58,6 @@
 	
 	<assets path="CHANGELOG.md" rename='changelog.txt'/>
 
-	
-	<!-- _______________________________ Libraries ______________________________ -->
-
-	<haxedev set='webgl' />
-	<haxelib name="flixel" />
-	<haxelib name="flixel-addons" />
-	<haxelib name="flixel-animate" />
-	<haxelib name="format" />
-	<haxelib name="svg" />
-	<haxelib name="hxvlc" if="desktop || android" />
-	<haxelib name="funkin.vis"/>
-    <haxelib name="grig.audio"/>
-	<haxelib name="polymod-dave"/>
-	<haxelib name="hscript-insanity"/>
-	<haxelib name="hxdiscord_rpc" if="desktop"/>
-	<setenv name="next" />
-
 	<!-- _______________________________ Macros ______________________________ -->
 	
 	<haxeflag name="-dce no" />
@@ -90,9 +73,25 @@
 	<haxeflag name="--macro" value="addMetadata('@:build(insanity.macro.Patcher.patch(true))', 'flixel.group')"/>
 	<haxeflag name="--macro" value="addMetadata('@:build(insanity.macro.Patcher.patch(true))', 'flixel.effects')"/>
 
-	<!--<haxeflag name="--macro" value="addGlobalMetadata('', '@:build(insanity.macro.ScriptableMacro.buildScriptable())')"/>-->
-
 	<haxeflag name="--macro" value="addGlobalMetadata('', '@:build(insanity.macro.AbstractMacro.build())')"/>
+
+	<haxeflag name="--macro" value="addGlobalMetadata('', '@:build(insanity.macro.ScriptableMacro.buildScriptable([\'lime\', \'hxvlc\', \'json\', \'animate.internal\']))')" />
+
+
+	
+	<!-- _______________________________ Libraries ______________________________ -->
+
+	<haxelib name="flixel" />
+	<haxelib name="flixel-addons" />
+	<haxelib name="flixel-animate" />
+	<haxelib name="format" />
+	<haxelib name="svg" />
+	<haxelib name="hxvlc" if="desktop || android" />
+	<haxelib name="funkin.vis"/>
+    <haxelib name="grig.audio"/>
+	<haxelib name="polymod-dave"/>
+	<haxelib name="hscript-insanity"/>
+	<haxelib name="hxdiscord_rpc" if="desktop"/>
     
 
 	<!-- ______________________________ Haxedefines _____________________________ -->
@@ -137,6 +136,8 @@
 	<haxedef name="lime_disable_assets_version"/> 
 
 	<haxedef name="openfl-enable-handle-error"/> 
+
+	<haxedef name="FLX_COVERAGE_TEST" />
 
 	<!-- _________________________________ Custom _______________________________ -->
 
