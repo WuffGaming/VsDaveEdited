@@ -149,11 +149,11 @@ class Paths
 		return arr;
 	}
 
-	// aaaahhh
-	// note to self: this is recursive
+
+	@:deprecated
 	public static function readDir(dir:String, ?typeArr:Array<String>, ?removeType:Bool = true, ?library:String):Array<String>
 	{
-		return Assets.readDirectory('assets/' + dir, typeArr, removeType, true, library);
+		return Assets.readDirectory('assets/' + dir, typeArr, removeType, library);
 	}
 	
 

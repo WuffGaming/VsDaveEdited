@@ -45,7 +45,7 @@ class HAssets {
         return Assets.loadLibrary(name);
 
 	//sys.FileSystem.readDirectory() except it takes mods into account.
-    public static function readDirectory(dir:String, ?typeArr:Array<String>, ?removeType:Bool = true, ?recursive:Bool = true, ?library:String):Array<String>
+    public static function readDirectory(dir:String, ?typeArr:Array<String>, ?removeType:Bool = true, ?library:String):Array<String>
 	{
 		var returnList:Array<String> = [];
 		var swagList:Array<String> = [];
