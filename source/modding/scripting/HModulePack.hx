@@ -28,7 +28,7 @@ class HModulePack extends Environment {
 			}
 		}
 	}
-	private inline function getModule(path:String) {
+	private function getModule(path:String) {
 		trace('$path was found as a Module! Attempting load...');
 		var pack:Array<String> = path.replace('assets/classes/', '').replace('.hx', '').replace('.hxc', '').split('/');
 		var lastElement = pack.pop();
